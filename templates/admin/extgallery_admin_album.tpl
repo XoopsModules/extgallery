@@ -1,4 +1,4 @@
-<{if $displayalbum}>
+<{if !empty($displayalbum)}>
     <fieldset>
         <legend style="font-weight:bold; color:#990000;"><{$smarty.const._AM_EXTGALLERY_ALBUM_CONF}></legend>
         <div class="green bold"><{$smarty.const._AM_EXTGALLERY_ALBUM_ENABLE}></div>

@@ -1,3 +1,16 @@
+<h5>1.14.0 Stable  [2026-12-28]</h5>  XOOPS 2.5.11 and 2.7, PHP 7.4 to 8.4
+<hr>
+- all sites with extGallery should update (mamba)
+- improved and hardened: album permissions, uploads, ratings, e-cards, downloads, comments, search and RSS (mamba)
+- improved and hardened: forms of the administration (mamba)
+- works with PHP 8, with XOOPS 2.5.11 and with XOOPS 2.7 (mamba)
+- links in the templates repaired, RSS feed, slideshow and photo page repaired (mamba)
+- fonts for the watermark are found again (mamba)
+- a vote is now sent with a button (mamba)
+- the check for updates and the installer that used an old download server are removed, also the Java upload applet that no browser supports (mamba)
+- files that are no longer needed are removed by the update (mamba)
+
+
 <h5>1.14 Beta 2  [NOT RELEASED]</h5>  Dev: Xoops 2.5.10, PHP 7.3.0 RC2
 <hr>
 - updates, cosmetics (mamba)

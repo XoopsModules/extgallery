@@ -27,6 +27,10 @@ $helper = Extgallery\Helper::getInstance();
 
 $op = \Xmf\Request::getCmd('op', 'default');
 
+if ('default' !== $op) {
+    \XoopsModules\Extgallery\Utility::requireToken('album.php');
+}
+
 switch ($op) {
     case 'overlay':
 

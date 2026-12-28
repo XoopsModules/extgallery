@@ -23,9 +23,9 @@ $moduleDirName = basename(__DIR__);
 
 // ------------------- Informations ------------------- //
 $modversion = [
-    'version'             => 1.14,
-    'module_status'       => 'Beta 2',
-    'release_date'        => '2018/09/22', // YYYY/mm/dd
+    'version'             => '1.14.0',
+    'module_status'       => 'Stable',
+    'release_date'        => '2026/12/28', // YYYY/mm/dd
     'name'                => _MI_EXTGALLERY_NAME,
     'description'         => _MI_EXTGAL_DESC,
     'author'              => 'Zoullou, contributors: Voltan, Mamba, Goffy',
@@ -43,8 +43,8 @@ $modversion = [
 
     'manual'              => 'link to manual file',
     'manual_file'         => XOOPS_URL . "/modules/{$moduleDirName}/docs/install.txt",
-    'min_php'             => '5.5',
-    'min_xoops'           => '2.5.9',
+    'min_php'             => '7.4',
+    'min_xoops'           => '2.5.11',
     'min_admin'           => '1.2',
     'min_db'              => ['mysql' => '5.5'],
     'image'               => 'assets/images/logoModule.png', // Path and name of the module’s logo
@@ -219,7 +219,7 @@ $modversion['config'][] = [
     'description' => '_MI_EXTGAL_FORM_OPTIONS_DESC',
     'formtype'    => 'select',
     'valuetype'   => 'text',
-    'default'     => 'dhtml',
+    'default'     => 'dhtmltextarea',
     'options'     => array_flip($editorHandler->getList()),
 ];
 

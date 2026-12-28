@@ -1,13 +1,13 @@
-<{if $jquery}>
+<{if !empty($jquery)}>
     <{if $use_ajax_effects == 'lightbox'}>
         <script type="text/javascript">
             $(function () {
                 $('#gallery a').lightBox({
-                    imageLoading: '<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-ico-loading.gif}>',
-                    imageBtnClose: '<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-btn-close.gif}>',
-                    imageBtnNext: '<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-btn-next.gif}>',
-                    imageBtnPrev: '<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-btn-prev.gif}>',
-                    imageBlank: '<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-blank.gif}>'
+                    imageLoading: "<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-ico-loading.gif'}>" ,
+                    imageBtnClose: "<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-btn-close.gif'}>" ,
+                    imageBtnNext: "<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-btn-next.gif'}>" ,
+                    imageBtnPrev: "<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-btn-prev.gif'}>" ,
+                    imageBlank: "<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-blank.gif'}>"
                 });
             });
         </script>
@@ -35,7 +35,7 @@
     <{if $use_ajax_effects == 'fancybox'}>
         <script type="text/javascript">
             $(document).ready(function () {
-                <{if $album_fancybox_showtype == group }>
+                <{if $album_fancybox_showtype == 'group'}>
                 $("a[rel=example_group]").fancybox({
                     <{else}>
                     $("a.example").fancybox({
@@ -55,25 +55,25 @@
 <{else}>
     <{if $use_ajax_effects == 'lightbox'}>
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?Frameworks/jquery/plugins/jquery.lightbox.js}>"></script>
-        <link rel="stylesheet" type="text/css" href="<{xoAppUrl browse.php?modules/system/css/lightbox.css}>">
+                src="<{xoAppUrl 'browse.php?Frameworks/jquery/plugins/jquery.lightbox.js'}>"></script>
+        <link rel="stylesheet" type="text/css" href="<{xoAppUrl 'browse.php?modules/system/css/lightbox.css'}>">
         <script type="text/javascript">
             $(function () {
                 $('#gallery a').lightBox({
-                    imageLoading: '<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-ico-loading.gif}>',
-                    imageBtnClose: '<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-btn-close.gif}>',
-                    imageBtnNext: '<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-btn-next.gif}>',
-                    imageBtnPrev: '<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-btn-prev.gif}>',
-                    imageBlank: '<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-blank.gif}>'
+                    imageLoading: "<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-ico-loading.gif'}>" ,
+                    imageBtnClose: "<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-btn-close.gif'}>" ,
+                    imageBtnNext: "<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-btn-next.gif'}>" ,
+                    imageBtnPrev: "<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-btn-prev.gif'}>" ,
+                    imageBlank: "<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-blank.gif'}>"
                 });
             });
         </script>
     <{/if}>
     <{if $use_ajax_effects == 'tooltip'}>
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/tooltip/image.tooltip.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/tooltip/image.tooltip.js'}>"></script>
         <link rel="stylesheet" type="text/css"
-              href="<{xoAppUrl browse.php?modules/extgallery/assets/js/tooltip/image.tooltip.css}>">
+              href="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/tooltip/image.tooltip.css'}>">
         <style>#screenshot img {
                 max-width: <{$album_tooltip_width}>px;
                 border: <{$album_tooltip_borderwidth}>px solid <{$album_tooltip_bordercolor}>;
@@ -81,9 +81,9 @@
     <{/if}>
     <{if $use_ajax_effects == 'overlay'}>
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/overlay/overlay.jquery.tools.min.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/overlay/overlay.jquery.tools.min.js'}>"></script>
         <link rel="stylesheet" type="text/css"
-              href="<{xoAppUrl browse.php?modules/extgallery/assets/js/overlay/overlay.css}>" media="screen">
+              href="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/overlay/overlay.css'}>" media="screen">
         <style>
             .apple_overlay {
                 background-color: <{$album_overlay_bg}>;
@@ -99,14 +99,14 @@
     <{/if}>
     <{if $use_ajax_effects == 'fancybox'}>
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/fancybox/mousewheel.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/fancybox/mousewheel.js'}>"></script>
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/fancybox/fancybox.pack.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/fancybox/fancybox.pack.js'}>"></script>
         <link rel="stylesheet" type="text/css"
-              href="<{xoAppUrl browse.php?modules/extgallery/assets/js/fancybox/fancybox.css}>">
+              href="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/fancybox/fancybox.css'}>">
         <script type="text/javascript">
             $(document).ready(function () {
-                <{if $album_fancybox_showtype == group }>
+                <{if $album_fancybox_showtype == 'group'}>
                 $("a[rel=example_group]").fancybox({
                     <{else}>
                     $("a.example").fancybox({
@@ -125,60 +125,60 @@
     <{/if}>
     <{if $use_ajax_effects == 'prettyphoto'}>
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/prettyphoto/jquery.prettyPhoto.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/prettyphoto/jquery.prettyPhoto.js'}>"></script>
         <link rel="stylesheet" type="text/css"
-              href="<{xoAppUrl browse.php?modules/extgallery/assets/js/prettyphoto/prettyPhoto.css}>">
+              href="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/prettyphoto/prettyPhoto.css'}>">
     <{/if}>
 <{/if}>
 
 <div class="extgallery">
-    <a title="<{$extgalleryName}>" href="<{xoAppUrl modules/extgallery/}>"><{$extgalleryName}></a> <img
+    <a title="<{$extgalleryName}>" href="<{xoAppUrl 'modules/extgallery/'}>"><{$extgalleryName}></a> <img
             src="assets/images/breadcrumb-link.gif" alt="BreadCrumb"> <{$lang.albumName}>
     <div class="center">
         <div class="bold"><{$extgallerySortbyOrderby}></div>
         <div class="margin-top10">
-            <a href="<{xoAppUrl modules/extgallery/}>public-useralbum.php?id=<{$extgalleryUID}>&amp;start=<{$extgalleryStart}>&amp;sortby=photo_date&amp;orderby=DESC"
+            <a href="<{xoAppUrl 'modules/extgallery/'}>public-useralbum.php?id=<{$extgalleryUID}>&amp;start=<{$extgalleryStart}>&amp;sortby=photo_date&amp;orderby=DESC"
                title="<{$smarty.const._MD_EXTGALLERY_SORTDATEDESC}>"><img
-                        src="<{xoAppUrl /modules/extgallery/assets/images/sort_up.png}>" width="16" height="16"
+                        src="<{xoAppUrl '/modules/extgallery/assets/images/sort_up.png'}>" width="16" height="16"
                         border="0" align="middle"
                         alt="<{$smarty.const._MD_EXTGALLERY_SORTDATEDESC}>"></a>
             <span class="smallsort"><{$smarty.const._MD_EXTGALLERY_SORTDATE}></span>
-            <a href="<{xoAppUrl modules/extgallery/}>public-useralbum.php?id=<{$extgalleryUID}>&amp;start=<{$extgalleryStart}>&amp;sortby=photo_date&amp;orderby=ASC"
+            <a href="<{xoAppUrl 'modules/extgallery/'}>public-useralbum.php?id=<{$extgalleryUID}>&amp;start=<{$extgalleryStart}>&amp;sortby=photo_date&amp;orderby=ASC"
                title="<{$smarty.const._MD_EXTGALLERY_SORTDATEASC}>"><img
-                        src="<{xoAppUrl /modules/extgallery/assets/images/sort_down.png}>" width="16" height="16"
+                        src="<{xoAppUrl '/modules/extgallery/assets/images/sort_down.png'}>" width="16" height="16"
                         border="0" align="middle"
                         alt="<{$smarty.const._MD_EXTGALLERY_SORTDATEASC}>"></a>&nbsp;
-            <a href="<{xoAppUrl modules/extgallery/}>public-useralbum.php?id=<{$extgalleryUID}>&amp;start=<{$extgalleryStart}>&amp;sortby=photo_title&amp;orderby=ASC"
+            <a href="<{xoAppUrl 'modules/extgallery/'}>public-useralbum.php?id=<{$extgalleryUID}>&amp;start=<{$extgalleryStart}>&amp;sortby=photo_title&amp;orderby=ASC"
                title="<{$smarty.const._MD_EXTGALLERY_SORTNAMEASC}>"><img
-                        src="<{xoAppUrl /modules/extgallery/assets/images/sort_up.png}>" width="16" height="16"
+                        src="<{xoAppUrl '/modules/extgallery/assets/images/sort_up.png'}>" width="16" height="16"
                         border="0" align="middle"
                         alt="<{$smarty.const._MD_EXTGALLERY_SORTNAMEASC}>"></a>
             <span class="smallsort"><{$smarty.const._MD_EXTGALLERY_SORTNAME}></span>
-            <a href="<{xoAppUrl modules/extgallery/}>public-useralbum.php?id=<{$extgalleryUID}>&amp;start=<{$extgalleryStart}>&amp;sortby=photo_title&amp;orderby=DESC"
+            <a href="<{xoAppUrl 'modules/extgallery/'}>public-useralbum.php?id=<{$extgalleryUID}>&amp;start=<{$extgalleryStart}>&amp;sortby=photo_title&amp;orderby=DESC"
                title="<{$smarty.const._MD_EXTGALLERY_SORTNAMEDESC}>"><img
-                        src="<{xoAppUrl /modules/extgallery/assets/images/sort_down.png}>" width="16" height="16"
+                        src="<{xoAppUrl '/modules/extgallery/assets/images/sort_down.png'}>" width="16" height="16"
                         border="0" align="middle"
                         alt="<{$smarty.const._MD_EXTGALLERY_SORTNAMEDESC}>"></a>&nbsp;
-            <a href="<{xoAppUrl modules/extgallery/}>public-useralbum.php?id=<{$extgalleryUID}>&amp;start=<{$extgalleryStart}>&amp;sortby=photo_hits&amp;orderby=DESC"
+            <a href="<{xoAppUrl 'modules/extgallery/'}>public-useralbum.php?id=<{$extgalleryUID}>&amp;start=<{$extgalleryStart}>&amp;sortby=photo_hits&amp;orderby=DESC"
                title="<{$smarty.const._MD_EXTGALLERY_SORTHITSDESC}>"><img
-                        src="<{xoAppUrl /modules/extgallery/assets/images/sort_up.png}>" width="16" height="16"
+                        src="<{xoAppUrl '/modules/extgallery/assets/images/sort_up.png'}>" width="16" height="16"
                         border="0" align="middle"
                         alt="<{$smarty.const._MD_EXTGALLERY_SORTHITSDESC}>"></a>
             <span class="smallsort"><{$smarty.const._MD_EXTGALLERY_SORTHITS}></span>
-            <a href="<{xoAppUrl modules/extgallery/}>public-useralbum.php?id=<{$extgalleryUID}>&amp;start=<{$extgalleryStart}>&amp;sortby=photo_hits&amp;orderby=ASC"
+            <a href="<{xoAppUrl 'modules/extgallery/'}>public-useralbum.php?id=<{$extgalleryUID}>&amp;start=<{$extgalleryStart}>&amp;sortby=photo_hits&amp;orderby=ASC"
                title="<{$smarty.const._MD_EXTGALLERY_SORTHITSASC}>"><img
-                        src="<{xoAppUrl /modules/extgallery/assets/images/sort_down.png}>" width="16" height="16"
+                        src="<{xoAppUrl '/modules/extgallery/assets/images/sort_down.png'}>" width="16" height="16"
                         border="0" align="middle"
                         alt="<{$smarty.const._MD_EXTGALLERY_SORTHITSASC}>"></a>&nbsp;
-            <a href="<{xoAppUrl modules/extgallery/}>public-useralbum.php?id=<{$extgalleryUID}>&amp;start=<{$extgalleryStart}>&amp;sortby=photo_rating&amp;orderby=DESC"
+            <a href="<{xoAppUrl 'modules/extgallery/'}>public-useralbum.php?id=<{$extgalleryUID}>&amp;start=<{$extgalleryStart}>&amp;sortby=photo_rating&amp;orderby=DESC"
                title="<{$smarty.const._MD_EXTGALLERY_SORTNOTEDESC}>"><img
-                        src="<{xoAppUrl /modules/extgallery/assets/images/sort_up.png}>" width="16" height="16"
+                        src="<{xoAppUrl '/modules/extgallery/assets/images/sort_up.png'}>" width="16" height="16"
                         border="0" align="middle"
                         alt="<{$smarty.const._MD_EXTGALLERY_SORTNOTEDESC}>"></a>
             <span class="smallsort"><{$smarty.const._MD_EXTGALLERY_SORTNOTE}></span>
-            <a href="<{xoAppUrl modules/extgallery/}>public-useralbum.php?id=<{$extgalleryUID}>&amp;start=<{$extgalleryStart}>&amp;sortby=photo_rating&amp;orderby=ASC"
+            <a href="<{xoAppUrl 'modules/extgallery/'}>public-useralbum.php?id=<{$extgalleryUID}>&amp;start=<{$extgalleryStart}>&amp;sortby=photo_rating&amp;orderby=ASC"
                title="<{$smarty.const._MD_EXTGALLERY_SORTNOTEASC}>"><img
-                        src="<{xoAppUrl /modules/extgallery/assets/images/sort_down.png}>" width="16" height="16"
+                        src="<{xoAppUrl '/modules/extgallery/assets/images/sort_down.png'}>" width="16" height="16"
                         border="0" align="middle"
                         alt="<{$smarty.const._MD_EXTGALLERY_SORTNOTEASC}>"></a>
         </div>
@@ -200,16 +200,16 @@
         <tr class="even">
             <{/if}>
             <td>
-                <{if $photos[photo].photo_id}>
+                <{if $photos[photo].photo_id|default:''}>
 
                     <!-- Start Admin link -->
-                    <{if $xoops_isadmin}>
+                    <{if !empty($xoops_isadmin)}>
                         <div class="photoadmin">
                             <a title="edit"
-                               href="<{xoAppUrl modules/extgallery/}>public-modify.php?op=edit&id=<{$photos[photo].photo_id}>"><img
+                               href="<{xoAppUrl 'modules/extgallery/'}>public-modify.php?op=edit&id=<{$photos[photo].photo_id}>"><img
                                         src="assets/images/edit.png" alt="edit"></a>&nbsp;
                             <a title="delete"
-                               href="<{xoAppUrl modules/extgallery/}>public-modify.php?op=delete&id=<{$photos[photo].photo_id}>"><img
+                               href="<{xoAppUrl 'modules/extgallery/'}>public-modify.php?op=delete&id=<{$photos[photo].photo_id}>"><img
                                         src="assets/images/delete.png" alt="delete"></a>
                         </div>
                     <{/if}>
@@ -219,14 +219,14 @@
                     <{if $use_ajax_effects == 'none'}>
                         <{if $photos[photo].photo_serveur && $photos[photo].photo_name}>
                             <a title="<{$photos[photo].photo_title}>"
-                               href="<{xoAppUrl modules/extgallery/}>public-userphoto.php?photoId=<{$photos[photo].photo_id}>"><img
+                               href="<{xoAppUrl 'modules/extgallery/'}>public-userphoto.php?photoId=<{$photos[photo].photo_id}>"><img
                                         class="thumb"
                                         src="<{$photos[photo].photo_serveur}>thumb_<{$photos[photo].photo_name}>"
                                         alt="<{$photos[photo].photo_title}>"
                                         title="<{$photos[photo].photo_title}>"></a>
                         <{elseif $photos[photo].photo_name}>
                             <a title="<{$photos[photo].photo_title}>"
-                               href="<{xoAppUrl modules/extgallery/}>public-userphoto.php?photoId=<{$photos[photo].photo_id}>"><img
+                               href="<{xoAppUrl 'modules/extgallery/'}>public-userphoto.php?photoId=<{$photos[photo].photo_id}>"><img
                                         class="thumb"
                                         src="<{$xoops_url}>/uploads/extgallery/public-photo/thumb/thumb_<{$photos[photo].photo_name}>"
                                         alt="<{$photos[photo].photo_title}>"
@@ -239,7 +239,7 @@
                     <{if $use_ajax_effects == 'tooltip'}>
                         <{if $photos[photo].photo_serveur && $photos[photo].photo_name}>
                             <a class="screenshot" title="<{$photos[photo].photo_title}>"
-                               href="<{xoAppUrl modules/extgallery/}>public-userphoto.php?photoId=<{$photos[photo].photo_id}>"
+                               href="<{xoAppUrl 'modules/extgallery/'}>public-userphoto.php?photoId=<{$photos[photo].photo_id}>"
                                rel="<{$xoops_url}>/uploads/extgallery/public-photo/medium/<{$photos[photo].photo_name}>"><img
                                         class="thumb"
                                         src="<{$photos[photo].photo_serveur}>thumb_<{$photos[photo].photo_name}>"
@@ -247,7 +247,7 @@
                                         title="<{$photos[photo].photo_title}>"></a>
                         <{elseif $photos[photo].photo_name}>
                             <a class="screenshot" title="<{$photos[photo].photo_title}>"
-                               href="<{xoAppUrl modules/extgallery/}>public-userphoto.php?photoId=<{$photos[photo].photo_id}>"
+                               href="<{xoAppUrl 'modules/extgallery/'}>public-userphoto.php?photoId=<{$photos[photo].photo_id}>"
                                rel="<{$xoops_url}>/uploads/extgallery/public-photo/medium/<{$photos[photo].photo_name}>"><img
                                         class="thumb"
                                         src="<{$xoops_url}>/uploads/extgallery/public-photo/thumb/thumb_<{$photos[photo].photo_name}>"
@@ -297,11 +297,11 @@
                             <div class="details">
                                 <{if $photos[photo].photo_serveur && $photos[photo].photo_name}>
                                     <div align="center"><a title="<{$photos[photo].photo_title}>"
-                                                           href="<{xoAppUrl modules/extgallery/}>public-userphoto.php?photoId=<{$photos[photo].photo_id}>"><{$photos[photo].photo_title}></a>
+                                                           href="<{xoAppUrl 'modules/extgallery/'}>public-userphoto.php?photoId=<{$photos[photo].photo_id}>"><{$photos[photo].photo_title}></a>
                                     </div>
                                 <{elseif $photos[photo].photo_name}>
                                     <div align="center"><a title="<{$photos[photo].photo_title}>"
-                                                           href="<{xoAppUrl modules/extgallery/}>public-userphoto.php?photoId=<{$photos[photo].photo_id}>"><{$photos[photo].photo_title}></a>
+                                                           href="<{xoAppUrl 'modules/extgallery/'}>public-userphoto.php?photoId=<{$photos[photo].photo_id}>"><{$photos[photo].photo_title}></a>
                                     </div>
                                 <{/if}>
                                 <p><{$photos[photo].photo_desc}></p>
@@ -312,7 +312,7 @@
 
                     <!-- Start Fansybox -->
                     <{if $use_ajax_effects == 'fancybox'}>
-                        <a <{if $album_fancybox_showtype == group }>rel="example_group" <{else}>class="example"<{/if}>
+                        <a <{if $album_fancybox_showtype == 'group'}>rel="example_group" <{else}>class="example"<{/if}>
                            href="<{$xoops_url}>/uploads/extgallery/public-photo/medium/<{$photos[photo].photo_name}>"
                            title="<{$photos[photo].photo_title}>"><img class="last thumb"
                                                                        alt="<{$photos[photo].photo_title}>"
@@ -340,52 +340,52 @@
                     <{/if}>
                     <!-- End prettyPhoto show -->
 
-                    <{if $enable_info}>
+                    <{if !empty($enable_info)}>
 
                         <!-- Photo Title -->
                         <{if $disp_ph_title == 1 }>
                             <div class="photoTitle"><h2><a title="<{$photos[photo].photo_title}>"
-                                                           href="<{xoAppUrl modules/extgallery/}>public-userphoto.php?photoId=<{$photos[photo].photo_id}>"><{$photos[photo].photo_title}></a>
+                                                           href="<{xoAppUrl 'modules/extgallery/'}>public-userphoto.php?photoId=<{$photos[photo].photo_id}>"><{$photos[photo].photo_title}></a>
                                 </h2></div>
                         <{/if}>
 
                         <!-- Start Hit count -->
-                        <{if $enable_photo_hits}>
+                        <{if !empty($enable_photo_hits)}>
                             <div class="photoDesc"><h5><{$photos[photo].photo_hits}> <{$lang.hits}></h5></div>
                         <{/if}>
                         <!-- End Hit count -->
 
                         <!-- Start Comment count -->
-                        <{if $enable_show_comments}>
+                        <{if !empty($enable_show_comments)}>
                             <div class="photoExtra"><h5><{$photos[photo].photo_comment}> <{$lang.comments}></h5></div>
                         <{/if}>
                         <!-- End Comment count -->
 
                         <!-- Start photo date -->
-                        <{if $enable_date}>
+                        <{if !empty($enable_date)}>
                             <div class="photoDate">
                                 <h5><{$smarty.const._MD_EXTGALLERY_INFODATE}> <{$photos[photo].photo_date}></h5></div>
                         <{/if}>
                         <!-- End photo date -->
 
                         <!-- Start Submitter link -->
-                        <{if $enable_submitter_lnk}>
+                        <{if !empty($enable_submitter_lnk)}>
                             <div class="photoSubmitter"><h4><a title="<{$photos[photo].user.uname}>"
                                                                href="<{$xoops_url}>/userinfo.php?uid=<{$photos[photo].user.uid}>"><{$photos[photo].user.uname}></a>
                                 </h4></div>
                         <{/if}>
                         <!-- End Submitter link -->
 
-                        <{if $enableRating}>
+                        <{if !empty($enableRating)}>
                             <!-- Start Rating score -->
                             <div class="photoRating"><img
-                                        src="<{xoAppUrl modules/extgallery/}>assets/images/rating_<{$photos[photo].photo_rating}>.gif"
-                                        alt="<{$lang.rate_score}> : <{$photos[photo].photo_rating}>"
-                                        title="<{$lang.rate_score}>"></div>
+                                        src="<{xoAppUrl 'modules/extgallery/'}>assets/images/rating_<{$photos[photo].photo_rating}>.gif"
+                                        alt="<{$lang.rate_score|default:''}> : <{$photos[photo].photo_rating}>"
+                                        title="<{$lang.rate_score|default:''}>"></div>
                             <!-- End Rating score -->
                         <{/if}>
 
-                        <{if $enableExtra}>
+                        <{if !empty($enableExtra)}>
                             <!-- Start extra field -->
                             <div class="photoExtra"><{$photos[photo].photo_extra}></div>
                             <!-- End extra filed -->
@@ -393,13 +393,13 @@
 
                     <{/if}>
 
-                    <{foreach item=pluginLink from=$photos[photo].link}>
+                    <{foreach item=pluginLink from=$photos[photo].link|default:null}>
                     <a href="<{$pluginLink.link}><{$photos[photo].photo_id}>"
                        title="<{$pluginLink.name}>"><{$pluginLink.name}></a>
                 <{/foreach}>
 
                     <!-- Start Displaying Hook code -->
-                    <!--<{if $xoops_isadmin}>
+                    <!--<{if !empty($xoops_isadmin)}>
                     <div class=""> <input type="text" value='[gallery title="<{$photos[photo].photo_title}>"]<{$photos[photo].photo_id}>[/gallery]'></div>
                 <{/if}>-->
                     <!-- End Displaying Hook code -->
@@ -415,10 +415,10 @@
         <{$pageNav}>
     </div>
 
-    <{if $show_rss}>
+    <{if !empty($show_rss)}>
         <div id="rss">
-            <a href="<{xoAppUrl modules/extgallery/public-rss.php}>" title="<{$smarty.const._MD_EXTGALLERY_RSS}>">
-                <img src="<{xoAppUrl modules/extgallery/assets/images/feed.png}>"
+            <a href="<{xoAppUrl 'modules/extgallery/public-rss.php'}>" title="<{$smarty.const._MD_EXTGALLERY_RSS}>">
+                <img src="<{xoAppUrl 'modules/extgallery/assets/images/feed.png'}>"
                      alt="<{$smarty.const._MD_EXTGALLERY_RSS}>">
             </a>
         </div>

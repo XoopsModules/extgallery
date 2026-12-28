@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ExtGallery User area
  *
@@ -10,12 +11,14 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
+use Xmf\Request;
 use XoopsModules\Extgallery;
+use XoopsModules\Tag\FormTag;
+use XoopsModules\Extgallery\Helper;
 
 require_once __DIR__ . '/header.php';
 require_once XOOPS_ROOT_PATH . '/class/xoopsformloader.php';
@@ -24,22 +27,20 @@ require_once XOOPS_ROOT_PATH . '/class/xoopsformloader.php';
 /** @var Extgallery\Helper $helper */
 $helper = Extgallery\Helper::getInstance();
 
-if (\Xmf\Request::hasVar('op', 'GET')) {
+if (Request::hasVar('op', 'GET')) {
     $op = $_GET['op'];
 } else {
     $op = 'default';
 }
 
-if (\Xmf\Request::hasVar('step', 'POST')) {
+if (Request::hasVar('step', 'POST')) {
     $step = $_POST['step'];
 } else {
     $step = 'default';
 }
 
-if (!isset($GLOBALS['xoopsUser'])) {
-    redirect_header('index.php');
-} elseif (!$GLOBALS['xoopsUser']->isAdmin()) {
-    redirect_header('index.php');
+if (!$GLOBALS['xoopsUser'] instanceof \XoopsUser || !$GLOBALS['xoopsUser']->isAdmin($xoopsModule->getVar('mid'))) {
+    redirect_header('index.php', 3, _NOPERM);
 }
 $moduleDirName = basename(__DIR__);
 $utility       = new Extgallery\Utility();
@@ -48,26 +49,32 @@ switch ($op) {
 
         switch ($step) {
             case 'enreg':
+                if (!$GLOBALS['xoopsSecurity']->check()) {
+                    redirect_header('index.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+                }
                 /** @var Extgallery\PublicPhotoHandler $photoHandler */
                 $photoHandler = Extgallery\Helper::getInstance()->getHandler('PublicPhoto');
                 $myts         = \MyTextSanitizer::getInstance();
-                $photo        = $photoHandler->getPhoto($_POST['photo_id']);
+                $photo        = $photoHandler->getPhoto(Request::getInt('photo_id', 0, 'POST'));
+                if (!$photo) {
+                    redirect_header('index.php', 3, _NOPERM);
+                }
 
                 $data['cat_id']       = $_POST['cat_id'];
                 $data['photo_desc']   = $_POST['photo_desc'];
                 $data['photo_title']  = $_POST['photo_title'];
                 $data['photo_weight'] = $_POST['photo_weight'];
 
-                if (\Xmf\Request::hasVar('photo_extra', 'POST')) {
+                if (Request::hasVar('photo_extra', 'POST')) {
                     $data['photo_extra'] = $_POST['photo_extra'];
                 }
 
-                $photoHandler->modifyPhoto(\Xmf\Request::getInt('photo_id', 0, 'POST'), $data);
+                $photoHandler->modifyPhoto(Request::getInt('photo_id', 0, 'POST'), $data);
 
                 // For xoops tag
-                if ((1 == $helper->getConfig('usetag')) && is_dir('../tag')) {
-                    $tagHandler = \XoopsModules\Tag\Helper::getInstance()->getHandler('Tag'); // xoops_getModuleHandler('tag', 'tag');
-                    $tagHandler->updateByItem($_POST['tag'], $_POST['photo_id'], $xoopsModule->getVar('dirname'), 0);
+                if ((1 == $helper->getConfig('usetag')) && \class_exists(\XoopsModules\Tag\TagHandler::class) && xoops_isActiveModule('tag')) {
+                    $tagHandler = \XoopsModules\Tag\Helper::getInstance()->getHandler('Tag');
+                    $tagHandler->updateByItem($_POST['tag'], $_POST['photo_id'], $helper->getDirname(), 0);
                 }
 
                 // If the photo category change
@@ -77,7 +84,7 @@ switch ($op) {
                     $newCat     = $catHandler->getCat($_POST['cat_id']);
 
                     // Set new category as album
-                    $catHandler->modifyCat(['cat_id' => \Xmf\Request::getInt('cat_id', 0, 'POST'), 'cat_isalbum' => 1]);
+                    $catHandler->modifyCat(['cat_id' => Request::getInt('cat_id', 0, 'POST'), 'cat_isalbum' => 1]);
 
                     // Update album count
                     if (1 == $oldCat->getVar('cat_nb_photo')) {
@@ -127,7 +134,7 @@ switch ($op) {
                 /** @var Extgallery\PublicPhotoHandler $photoHandler */
                 $photoHandler = Extgallery\Helper::getInstance()->getHandler('PublicPhoto');
 
-                $photo = $photoHandler->getPhoto(\Xmf\Request::getInt('id', 0, 'GET'));
+                $photo = $photoHandler->getPhoto(Request::getInt('id', 0, 'GET'));
 
                 echo '<img src="' . XOOPS_URL . '/uploads/extgallery/public-photo/thumb/thumb_' . $photo->getVar('photo_name') . '">';
 
@@ -145,13 +152,12 @@ switch ($op) {
                 }
 
                 // For xoops tag
-                if ((1 == $helper->getConfig('usetag')) && is_dir('../tag')) {
+            if (1 == $helper->getConfig('usetag') && \class_exists(\XoopsModules\Tag\FormTag::class) && xoops_isActiveModule('tag')) {
                     $tagId = $photo->isNew() ? 0 : $photo->getVar('photo_id');
-                    require_once XOOPS_ROOT_PATH . '/modules/tag/include/formtag.php';
-                    $form->addElement(new \XoopsModules\Tag\FormTag('tag', 60, 255, $tagId, 0));
+                $form->addElement(new \XoopsModules\Tag\FormTag('tag', 60, 255, $tagId, 0));
                 }
 
-                $form->addElement(new \XoopsFormHidden('photo_id', $_GET['id']));
+                $form->addElement(new \XoopsFormHidden('photo_id', Request::getInt('id', 0, 'GET')));
                 $form->addElement(new \XoopsFormHidden('step', 'enreg'));
                 $form->addElement(new \XoopsFormButton('', 'submit', _SUBMIT, 'submit'));
                 $form->display();
@@ -168,7 +174,19 @@ switch ($op) {
         /** @var Extgallery\PublicPhotoHandler $photoHandler */
         $photoHandler = Extgallery\Helper::getInstance()->getHandler('PublicPhoto');
 
-        $photo = $photoHandler->getPhoto(\Xmf\Request::getInt('id', 0, 'GET'));
+        $photo = $photoHandler->getPhoto(Request::getInt('id', 0, 'GET'));
+        if (!$photo) {
+            redirect_header('index.php', 3, _NOPERM);
+        }
+        if (!Request::hasVar('ok', 'POST')) {
+            require_once XOOPS_ROOT_PATH . '/header.php';
+            xoops_confirm(['ok' => 1], 'public-modify.php?op=delete&id=' . $photo->getVar('photo_id'), _DELETE . ': ' . $photo->getVar('photo_title') . '?', _DELETE);
+            require_once XOOPS_ROOT_PATH . '/footer.php';
+            exit;
+        }
+        if (!$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('index.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+        }
         $photoHandler->deletePhoto($photo);
 
         $cat = $catHandler->getCat($photo->getVar('cat_id'));

@@ -28,7 +28,7 @@ if ((!defined('XOOPS_ROOT_PATH')) || !($GLOBALS['xoopsUser'] instanceof \XoopsUs
  *
  * @return bool
  */
-function tableExists($tablename)
+function extgalleryTableExists($tablename)
 {
     $result = $GLOBALS['xoopsDB']->queryF("SHOW TABLES LIKE '$tablename'");
 
@@ -80,39 +80,28 @@ function xoops_module_update_extgallery(\XoopsModule $module, $previousVersion =
     $configurator = new Extgallery\Common\Configurator();
 
     $migrator = new \XoopsModules\Extgallery\Common\Migrate($configurator);
-    $migrator->synchronizeSchema();
+    try {
+        $migrator->synchronizeSchema();
+    } catch (\RuntimeException $e) {
+        $module->setErrors($e->getMessage());
+
+        return false;
+    }
 
     $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
     $catHandler->rebuild();
 
-    if ($previousVersion < 101) {
-        $db = \XoopsDatabaseFactory::getDatabaseConnection();
-        // Remove the UNIQUE key on the rating table. This constraint is software cheked now
-        $sql = 'ALTER TABLE `' . $db->prefix($moduleDirName . '_publicrating') . '` DROP INDEX `photo_rate` ;';
-        $db->query($sql);
-    }
-
-    if ($previousVersion < 102) {
-        $db = \XoopsDatabaseFactory::getDatabaseConnection();
-
-        $sql = 'ALTER TABLE `' . $db->prefix($moduleDirName . '_publiccat') . '` ADD `cat_imgurl` VARCHAR(150) NOT NULL AFTER `cat_nb_photo` ;';
-        $db->query($sql);
-
-        $sql = 'ALTER TABLE `' . $db->prefix($moduleDirName . '_publicphoto') . '` ADD `photo_title` VARCHAR(150) NOT NULL AFTER `photo_id` ;';
-        $db->query($sql);
-
-        $sql = 'ALTER TABLE `' . $db->prefix($moduleDirName . '_publicphoto') . '` ADD `photo_weight` INT(11) NOT NULL AFTER `photo_extra` ;';
-        $db->query($sql);
+    // The columns and indexes of versions before 1.10 are brought up to date by the migration above.
+    // Older XOOPS gives the version as a number (114), newer XOOPS as text ('1.14.0')
+    $previousVersion = (string)$previousVersion;
+    if (preg_match('/^(\d+)\.(\d+)/', $previousVersion, $parts)) {
+        $previousVersion = (int)$parts[1] * 100 + (int)$parts[2];
+    } else {
+        $previousVersion = (int)$previousVersion;
     }
 
     if ($previousVersion < 104) {
         $db = \XoopsDatabaseFactory::getDatabaseConnection();
-
-        $sql = 'ALTER TABLE `' . $db->prefix($moduleDirName . '_publicphoto') . "` ADD `dohtml` BOOL NOT NULL DEFAULT '0';";
-        $db->query($sql);
-
-        $sql = 'ALTER TABLE `' . $db->prefix($moduleDirName . '_publicphoto') . '` CHANGE `photo_desc` `photo_desc` TEXT;';
-        $db->query($sql);
 
         // Set display parmission for all XOOPS base Groups
         $sql      = 'SELECT cat_id FROM `' . $db->prefix($moduleDirName . '_publiccat') . '`;';
@@ -146,13 +135,6 @@ function xoops_module_update_extgallery(\XoopsModule $module, $previousVersion =
             $conf['extensions']['gallery'] = 1;
             file_put_contents(XOOPS_ROOT_PATH . '/class/textsanitizer/config.custom.php', "<?php\rreturn \$config = " . var_export($conf, true) . "\r?>", LOCK_EX);
         }
-    }
-
-    if ($previousVersion < 109) {
-        $db = \XoopsDatabaseFactory::getDatabaseConnection();
-
-        $sql = 'ALTER TABLE `' . $db->prefix($moduleDirName . '_publiccat') . "` CHANGE `cat_weight` `cat_weight` INT( 11 ) NOT NULL DEFAULT '0' ;";
-        $db->query($sql);
     }
 
     if ($previousVersion < 114) {
@@ -201,15 +183,6 @@ function xoops_module_update_extgallery(\XoopsModule $module, $previousVersion =
         /** @var Extgallery\Utility $utility */
         $utility = new Extgallery\Utility();
 
-        //  ---  COPY blank.png FILES ---------------
-        if (count($configurator->copyBlankFiles) > 0) {
-            $file = dirname(__DIR__) . '/assets/images/blank.png';
-            foreach (array_keys($configurator->copyFiles) as $i) {
-                $dest = $configurator->copyFiles[$i] . '/blank.png';
-                $utility::copyFile($file, $dest);
-            }
-        }
-
         //  ---  DELETE OLD FILES ---------------
         if (count($configurator->oldFiles) > 0) {
             //    foreach (array_keys($GLOBALS['uploadFolders']) as $i) {
@@ -250,7 +223,23 @@ function xoops_module_update_extgallery(\XoopsModule $module, $previousVersion =
         //delete /images directory ============
         $imagesDirectory = $GLOBALS['xoops']->path('modules/' . $module->getVar('dirname', 'n') . '/images/');
         $folderHandler   = XoopsFile::getHandler('folder', $imagesDirectory);
-        $folderHandler->delete($imagesDirectory);
+        if (is_dir($imagesDirectory)) {
+            $folderHandler->delete($imagesDirectory);
+        }
+    }
+
+    // Files that the module no longer has
+    foreach (require __DIR__ . '/removed-files.php' as $path) {
+        $path = dirname(__DIR__) . '/' . $path;
+        if (is_file($path) && is_writable($path)) {
+            unlink($path);
+        } elseif (is_dir($path)) {
+            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+            foreach ($files as $file) {
+                $file->isDir() ? @rmdir($file->getPathname()) : @unlink($file->getPathname());
+            }
+            @rmdir($path);
+        }
     }
 
     $grouppermHandler = xoops_getHandler('groupperm');

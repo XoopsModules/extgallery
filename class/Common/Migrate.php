@@ -40,6 +40,23 @@ class Migrate extends \Xmf\Database\Migrate
     }
 
     /**
+     * Without a complete definition the comparison would remove columns that are needed: stop instead
+     *
+     * @return array
+     */
+    public function getTargetDefinitions()
+    {
+        $definitions = parent::getTargetDefinitions();
+        foreach ($this->moduleTables as $table) {
+            if (!is_array($definitions) || empty($definitions[$table]['columns'])) {
+                throw new \RuntimeException('No definition of the table ' . $table . ' in the folder sql. Nothing was changed.');
+            }
+        }
+
+        return $definitions;
+    }
+
+    /**
      * change table prefix if needed
      */
     private function changePrefix()

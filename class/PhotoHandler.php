@@ -13,16 +13,20 @@ namespace XoopsModules\Extgallery;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
+use Criteria;
+use CriteriaCompo;
+use Image_Transform;
+use function md5;
+use Xmf\Request;
+use XoopsDatabase;
+use XoopsMediaUploader;
 use XoopsModules\Extgallery;
 use XoopsModules\Tag;
-use XoopsModules\Tag\Helper;
-
-// defined('XOOPS_ROOT_PATH') || die('Restricted access');
+use XoopsModules\Extgallery\Helper;
 
 /**
  * Class PhotoHandler
@@ -35,9 +39,9 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      * @param \XoopsDatabase|null $db
      * @param                     $type
      */
-    public function __construct(\XoopsDatabase $db, $type)
+    public function __construct(XoopsDatabase $db, $type)
     {
-        parent::__construct($db, 'extgallery_' . $type . 'photo', ucfirst($type) . 'Photo', 'photo_id');
+        parent::__construct($db, 'extgallery_' . $type . 'photo', \ucfirst($type) . 'Photo', 'photo_id');
     }
 
     /**
@@ -70,7 +74,7 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
     /**
      * @param $photo
      */
-    public function deletePhoto(&$photo)
+    public function deletePhoto($photo)
     {
         if ('' == $photo->getVar('photo_serveur')) {
             $this->deleteFile($photo);
@@ -83,7 +87,7 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      */
     public function deletePhotoByCat($catId)
     {
-        $criteria = new \Criteria('cat_id', $catId);
+        $criteria = new Criteria('cat_id', $catId);
         $photos   = $this->getObjects($criteria);
         foreach ($photos as $photo) {
             $this->deletePhoto($photo);
@@ -102,12 +106,12 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      */
     public function getPhoto($photoId)
     {
-        $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('photo_id', $photoId));
-        $criteria->add(new \Criteria('photo_approved', 1));
+        $criteria = new CriteriaCompo();
+        $criteria->add(new Criteria('photo_id', $photoId));
+        $criteria->add(new Criteria('photo_approved', 1));
 
         $photo = $this->getObjects($criteria);
-        if (1 != count($photo)) {
+        if (1 != \count($photo)) {
             return false;
         }
 
@@ -119,9 +123,9 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      *
      * @return int
      */
-    public function nbPhoto(&$cat)
+    public function nbPhoto($cat)
     {
-        $criteria = new \Criteria('cat_id', $cat->getVar('cat_id'));
+        $criteria = new Criteria('cat_id', $cat->getVar('cat_id'));
 
         return $this->getCount($criteria);
     }
@@ -136,9 +140,9 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      */
     public function getAlbumPhotoPage($catId, $start, $sortby, $orderby)
     {
-        $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('cat_id', $catId));
-        $criteria->add(new \Criteria('photo_approved', 1));
+        $criteria = new CriteriaCompo();
+        $criteria->add(new Criteria('cat_id', $catId));
+        $criteria->add(new Criteria('photo_approved', 1));
         $criteria->setStart($start);
         $criteria->setLimit($GLOBALS['xoopsModuleConfig']['nb_column'] * $GLOBALS['xoopsModuleConfig']['nb_line']);
         if ('' == $criteria->getSort()) {
@@ -157,9 +161,9 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      */
     public function getAlbumPhotoAdminPage($catId, $start)
     {
-        $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('cat_id', $catId));
-        $criteria->add(new \Criteria('photo_approved', 1));
+        $criteria = new CriteriaCompo();
+        $criteria->add(new Criteria('cat_id', $catId));
+        $criteria->add(new Criteria('photo_approved', 1));
         $criteria->setStart($start);
         $criteria->setLimit($GLOBALS['xoopsModuleConfig']['admin_nb_photo']);
         $criteria->setSort('photo_weight, photo_id');
@@ -175,9 +179,9 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      */
     public function getSlideshowAlbumPhoto($catId)
     {
-        $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('cat_id', $catId));
-        $criteria->add(new \Criteria('photo_approved', 1));
+        $criteria = new CriteriaCompo();
+        $criteria->add(new Criteria('cat_id', $catId));
+        $criteria->add(new Criteria('photo_approved', 1));
         $criteria->setSort('photo_weight, photo_id');
         $criteria->setOrder($GLOBALS['xoopsModuleConfig']['display_set_order']);
 
@@ -191,16 +195,18 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      */
     public function getPhotoAlbumId($catId)
     {
-        $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('cat_id', $catId));
-        $criteria->add(new \Criteria('photo_approved', 1));
+        $ret      = [];
+        $criteria = new CriteriaCompo();
+        $criteria->add(new Criteria('cat_id', $catId));
+        $criteria->add(new Criteria('photo_approved', 1));
 
         $sql = 'SELECT photo_id FROM ' . $this->db->prefix('extgallery_publicphoto') . ' ' . $criteria->renderWhere() . ' ORDER BY photo_weight, photo_id ASC;';
 
         $result = $this->db->query($sql);
-        $ret    = [];
-        while (false !== ($myrow = $this->db->fetchArray($result))) {
-            $ret[] = (int)$myrow['photo_id'];
+        if ($this->db->isResultSet($result)) {
+            while (false !== ($myrow = $this->db->fetchArray($result))) {
+                $ret[] = (int)$myrow['photo_id'];
+            }
         }
 
         return $ret;
@@ -216,11 +222,11 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
     {
         $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
 
-        $criteria = new \CriteriaCompo();
+        $criteria = new CriteriaCompo();
         $criteria->add($catHandler->getCatRestrictCriteria());
-        $criteria->add(new \Criteria('photo_approved', 1));
-        $criteria->add(new \Criteria('cat_id', $catId));
-        $criteria->add(new \Criteria('photo_id', $photoId, '<'));
+        $criteria->add(new Criteria('photo_approved', 1));
+        $criteria->add(new Criteria('cat_id', $catId));
+        $criteria->add(new Criteria('photo_id', $photoId, '<'));
         $criteria->setSort('photo_weight, photo_id');
         $criteria->setOrder('DESC');
         $criteria->setLimit(1);
@@ -238,11 +244,11 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
     {
         $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
 
-        $criteria = new \CriteriaCompo();
+        $criteria = new CriteriaCompo();
         $criteria->add($catHandler->getCatRestrictCriteria());
-        $criteria->add(new \Criteria('photo_approved', 1));
-        $criteria->add(new \Criteria('cat_id', $catId));
-        $criteria->add(new \Criteria('photo_id', $photoId, '>'));
+        $criteria->add(new Criteria('photo_approved', 1));
+        $criteria->add(new Criteria('cat_id', $catId));
+        $criteria->add(new Criteria('photo_id', $photoId, '>'));
         $criteria->setSort('photo_weight, photo_id');
         $criteria->setOrder('ASC');
         $criteria->setLimit(1);
@@ -260,11 +266,11 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
     {
         $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
 
-        $criteria = new \CriteriaCompo();
+        $criteria = new CriteriaCompo();
         $criteria->add($catHandler->getCatRestrictCriteria());
-        $criteria->add(new \Criteria('photo_approved', 1));
-        $criteria->add(new \Criteria('cat_id', $catId));
-        $criteria->add(new \Criteria('photo_id', $photoId, '<='));
+        $criteria->add(new Criteria('photo_approved', 1));
+        $criteria->add(new Criteria('cat_id', $catId));
+        $criteria->add(new Criteria('photo_id', $photoId, '<='));
         $criteria->setSort('photo_weight, photo_id');
         $criteria->setOrder('DESC');
 
@@ -278,7 +284,7 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      */
     public function getAlbumPhoto($catId)
     {
-        $criteria = new \Criteria('cat_id', $catId);
+        $criteria = new Criteria('cat_id', $catId);
         $criteria->setSort('photo_weight, photo_id');
         $criteria->setOrder('ASC');
 
@@ -290,28 +296,22 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      *
      * @return array
      */
-    public function getCatPhoto(&$category)
+    public function getCatPhoto($category)
     {
         $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
 
-        $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('nleft', $category->getVar('nleft'), '>='));
-        $criteria->add(new \Criteria('nright', $category->getVar('nright'), '<='));
+        $criteria = new CriteriaCompo();
+        $criteria->add(new Criteria('nleft', $category->getVar('nleft'), '>='));
+        $criteria->add(new Criteria('nright', $category->getVar('nright'), '<='));
 
         $cats = $catHandler->getObjects($criteria);
 
-        $count = count($cats);
+        $count = \count($cats);
         if ($count > 0) {
-            $in = '(' . $cats[0]->getVar('cat_id');
-            array_shift($cats);
-            /** @var Extgallery\Category $cat */
-            foreach ($cats as $cat) {
-                $in .= ',' . $cat->getVar('cat_id');
-            }
-            $in       .= ')';
-            $criteria = new \Criteria('cat_id', $in, 'IN');
+            $categoryIds = array_map(static fn ($cat): int => (int) $cat->getVar('cat_id'), $cats);
+            $criteria = new Criteria('cat_id', '(' . \implode(',', $categoryIds) . ')', 'IN');
         } else {
-            $criteria = new \Criteria('cat_id', '(0)', 'IN');
+            $criteria = new Criteria('cat_id', '(0)', 'IN');
         }
 
         return $this->getObjects($criteria);
@@ -324,7 +324,7 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      */
     public function getAlbumCount($catId)
     {
-        $criteria = new \Criteria('cat_id', $catId);
+        $criteria = new Criteria('cat_id', $catId);
 
         return $this->getCount($criteria);
     }
@@ -336,7 +336,7 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      */
     public function updateHits($photoId)
     {
-        $criteria = new \Criteria('photo_id', $photoId);
+        $criteria = new Criteria('photo_id', $photoId);
 
         return $this->updateCounter('photo_hits', $criteria);
     }
@@ -348,7 +348,7 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      */
     public function updateNbRating($photoId)
     {
-        $criteria = new \Criteria('photo_id', $photoId);
+        $criteria = new Criteria('photo_id', $photoId);
 
         return $this->updateCounter('photo_nbrating', $criteria);
     }
@@ -360,7 +360,7 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      */
     public function updateDownload($photoId)
     {
-        $criteria = new \Criteria('photo_id', $photoId);
+        $criteria = new Criteria('photo_id', $photoId);
 
         return $this->updateCounter('photo_download', $criteria);
     }
@@ -372,7 +372,7 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      */
     public function updateEcard($photoId)
     {
-        $criteria = new \Criteria('photo_id', $photoId);
+        $criteria = new Criteria('photo_id', $photoId);
 
         return $this->updateCounter('photo_ecard', $criteria);
     }
@@ -385,9 +385,9 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
     /**
      * @param $imageTransform
      */
-    public function _makeWatermark(&$imageTransform)
+    public function _makeWatermark($imageTransform)
     {
-        if (!function_exists('imagettfbbox')) {
+        if (!\function_exists('imagettfbbox')) {
             return;
         }
 
@@ -430,14 +430,14 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
             $y = 1;
         }
 
-        $text = (0 == $helper->getConfig('watermark_type')) ? $GLOBALS['xoopsUser']->getVar('uname') : $helper->getConfig('watermark_text');
+        $text = (0 == $helper->getConfig('watermark_type')) ? (\is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getVar('uname') : $GLOBALS['xoopsConfig']['anonymous']) : $helper->getConfig('watermark_text');
 
         $watermarkParams = [
             'text'         => $text,
             'x'            => $x,
             'y'            => $y,
             'color'        => $helper->getConfig('watermark_color'),
-            'font'         => XOOPS_ROOT_PATH . '/modules/extgallery/fonts/' . $helper->getConfig('watermark_font'),
+            'font'         => XOOPS_ROOT_PATH . '/modules/extgallery/assets/fonts/' . $helper->getConfig('watermark_font'),
             'size'         => $helper->getConfig('watermark_fontsize'),
             'resize_first' => false,
             'padding'      => $helper->getConfig('watermark_padding'),
@@ -448,7 +448,7 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
     /**
      * @param $imageTransform
      */
-    public function _makeBorder(&$imageTransform)
+    public function _makeBorder($imageTransform)
     {
         /** @var Extgallery\Helper $helper */
         $helper = Extgallery\Helper::getInstance();
@@ -484,10 +484,10 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
         // Check if must save large photo
         if ($helper->getConfig('save_large')) {
             // Define Graphical library path
-            if (!defined('IMAGE_TRANSFORM_IM_PATH') && 'imagick' === $helper->getConfig('graphic_lib')) {
-                define('IMAGE_TRANSFORM_IM_PATH', $helper->getConfig('graphic_lib_path'));
+            if (!\defined('IMAGE_TRANSFORM_IM_PATH') && 'imagick' === $helper->getConfig('graphic_lib')) {
+                \define('IMAGE_TRANSFORM_IM_PATH', $helper->getConfig('graphic_lib_path'));
             }
-            $imageFactory   = new \Image_Transform();
+            $imageFactory   = new Image_Transform();
             $imageTransform = $imageFactory->factory($helper->getConfig('graphic_lib'));
 
             $filePath = $this->getUploadPhotoPath();
@@ -524,10 +524,10 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
         $helper = Extgallery\Helper::getInstance();
 
         // Define Graphical library path
-        if (!defined('IMAGE_TRANSFORM_IM_PATH') && 'imagick' === $helper->getConfig('graphic_lib')) {
-            define('IMAGE_TRANSFORM_IM_PATH', $helper->getConfig('graphic_lib_path'));
+        if (!\defined('IMAGE_TRANSFORM_IM_PATH') && 'imagick' === $helper->getConfig('graphic_lib')) {
+            \define('IMAGE_TRANSFORM_IM_PATH', $helper->getConfig('graphic_lib_path'));
         }
-        $imageFactory   = new \Image_Transform();
+        $imageFactory   = new Image_Transform();
         $imageTransform = $imageFactory->factory($helper->getConfig('graphic_lib'));
 
         if (null === $filePath) {
@@ -575,10 +575,10 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
         $helper = Extgallery\Helper::getInstance();
 
         // Define Graphical library path
-        if (!defined('IMAGE_TRANSFORM_IM_PATH') && 'imagick' === $helper->getConfig('graphic_lib')) {
-            define('IMAGE_TRANSFORM_IM_PATH', $helper->getConfig('graphic_lib_path'));
+        if (!\defined('IMAGE_TRANSFORM_IM_PATH') && 'imagick' === $helper->getConfig('graphic_lib')) {
+            \define('IMAGE_TRANSFORM_IM_PATH', $helper->getConfig('graphic_lib_path'));
         }
-        $imageFactory   = new \Image_Transform();
+        $imageFactory   = new Image_Transform();
         $imageTransform = $imageFactory->factory($helper->getConfig('graphic_lib'));
 
         $filePath  = $this->getUploadPhotoPath() . 'medium/' . $photoName;
@@ -597,7 +597,7 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      */
     public function _haveLargePhoto($photoName)
     {
-        return file_exists($this->getUploadPhotoPath() . 'large/large_' . $photoName);
+        return \file_exists($this->getUploadPhotoPath() . 'large/large_' . $photoName);
     }
 
     /**
@@ -611,10 +611,10 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
         $helper = Extgallery\Helper::getInstance();
 
         // Define Graphical library path
-        if (!defined('IMAGE_TRANSFORM_IM_PATH') && 'imagick' === $helper->getConfig('graphic_lib')) {
-            define('IMAGE_TRANSFORM_IM_PATH', $helper->getConfig('graphic_lib_path'));
+        if (!\defined('IMAGE_TRANSFORM_IM_PATH') && 'imagick' === $helper->getConfig('graphic_lib')) {
+            \define('IMAGE_TRANSFORM_IM_PATH', $helper->getConfig('graphic_lib_path'));
         }
-        $imageFactory   = new \Image_Transform();
+        $imageFactory   = new Image_Transform();
         $imageTransform = $imageFactory->factory($helper->getConfig('graphic_lib'));
 
         $ret = [];
@@ -646,10 +646,10 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
         /*if ($helper->getConfig('enable_longdesc')) {
             $newphotoname = '';
             $newnewphotoname = '';
-            $patterns = array();
+            $patterns = [];
             $patterns[0] = "/-/";
             $patterns[1] = "/_/";
-            $replacements = array();
+            $replacements = [];
             $replacements[0] = " ";
             $replacements[1] = "'";
             $newphotoName = substr($photoName, strpos($photoName, "-") + 1);
@@ -658,10 +658,10 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
             return preg_replace($patterns, $replacements, substr($newphotoName,0,-12));
         } else { */
         $matches = [];
-        preg_match_all($helper->getConfig('photoname_pattern'), mb_substr($photoName, 0, -12), $matches);
-        preg_match_all($helper->getConfig('photoname_pattern'), $photoName, $matches);
+        \preg_match_all($helper->getConfig('photoname_pattern'), mb_substr($photoName, 0, -12), $matches);
+        \preg_match_all($helper->getConfig('photoname_pattern'), $photoName, $matches);
 
-        return implode(' ', $matches[1]);
+        return \implode(' ', $matches[1]);
         //}
     }
 
@@ -674,12 +674,16 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
     {
         //DNPROSSI
         //$fileName = preg_replace("/[^a-zA-Z0-9()_\.-]/", "-", $fileName);
-        $fileName = preg_replace("/[^a-zA-Z0-9_\.-]/", '-', $fileName);
+        $fileName = \preg_replace('/[^a-zA-Z0-9_\.-]/', '-', $fileName);
 
-        $fileName = explode('.', $fileName);
-        $userId   = is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
+        $extension = mb_strtolower(\pathinfo($fileName, \PATHINFO_EXTENSION));
+        if (!\in_array($extension, ['jpg', 'jpeg', 'png', 'gif'], true)) {
+            $extension = 'jpg';
+        }
+        $baseName = \str_replace('.', '-', \pathinfo($fileName, \PATHINFO_FILENAME));
+        $userId   = \is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
 
-        return $fileName[0] . '_' . $userId . '_' . mb_substr(md5(uniqid(mt_rand(), true)), 27) . '.' . $fileName[1];
+        return $baseName . '_' . $userId . '_' . \bin2hex(\random_bytes(4)) . '.' . $extension;
     }
 
     /**
@@ -703,7 +707,7 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      */
     public function getFileSize($fileName)
     {
-        return round(filesize($this->getUploadPhotoPath() . $fileName) / 1024, 2);
+        return \round(\filesize($this->getUploadPhotoPath() . $fileName) / 1024, 2);
     }
 
     /**
@@ -738,11 +742,11 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
 
         $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
 
-        $catId = \Xmf\Request::getInt('cat_id', 0, 'POST');
+        $catId = Request::getInt('cat_id', 0, 'POST');
 
         // If isn't an album when stop the traitment
         $cat = $catHandler->getCat($catId);
-        if (null !== $cat && (1 != $cat->getVar('nright') - $cat->getVar('nleft'))) {
+        if (!\is_object($cat) || 1 != $cat->getVar('nright') - $cat->getVar('nleft')) {
             return 2;
         }
 
@@ -757,12 +761,12 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
 
         //------------------------
         require_once XOOPS_ROOT_PATH . '/class/uploader.php';
-        $this->photoUploader = new \XoopsMediaUploader($uploadDir, $allowedMimeTypes, 50000000, 5000, 5000);
+        $this->photoUploader = new XoopsMediaUploader($uploadDir, $allowedMimeTypes, 50000000, 5000, 5000);
 
-        $jupart  = \Xmf\Request::getInt('jupart', 0, 'POST');
-        $jufinal = \Xmf\Request::getInt('jufinal', 1, 'POST');
+        $jupart  = Request::getInt('jupart', 0, 'POST');
+        $jufinal = Request::getInt('jufinal', 1, 'POST');
 
-        if ($this->photoUploader->fetchMedia($file) && $this->photoUploader->upload()) {
+        if (Extgallery\Utility::isPicture($_FILES[$file]['tmp_name'] ?? '') && $this->photoUploader->fetchMedia($file) && $this->photoUploader->upload()) {
         } else {
             // We got a chunk, so we don't add photo to database
             if ($jupart && !$jufinal) {
@@ -793,16 +797,16 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
         $photoExtra = '';
         $photoTag   = '';
 
-        if (\Xmf\Request::hasVar('photo_title', 'POST')) {
+        if (Request::hasVar('photo_title', 'POST')) {
             $photoTitle = $_POST['photo_title'];
         }
-        if (\Xmf\Request::hasVar('photo_desc', 'POST')) {
+        if (Request::hasVar('photo_desc', 'POST')) {
             $photoDesc = $_POST['photo_desc'];
         }
-        if (\Xmf\Request::hasVar('photo_extra', 'POST')) {
+        if (Request::hasVar('photo_extra', 'POST')) {
             $photoExtra = $_POST['photo_extra'];
         }
-        if (\Xmf\Request::hasVar('tag', 'POST')) {
+        if (Request::hasVar('tag', 'POST')) {
             $photoTag = $_POST['tag'];
         }
 
@@ -813,7 +817,7 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
         $catHandler->insert($cat);
 
         /** @var \XoopsNotificationHandler $notificationHandler */
-        $notificationHandler = xoops_getHandler('notification');
+        $notificationHandler = \xoops_getHandler('notification');
         $extraTags           = [
             'X_ITEM_CAT'     => $cat->getVar('cat_name'),
             'X_ITEM_NBPHOTO' => 1,
@@ -826,16 +830,16 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
 
             // Update album count
             if (0 == $cat->getVar('cat_nb_photo')) {
-                $criteria = new \CriteriaCompo();
-                $criteria->add(new \Criteria('nleft', $cat->getVar('nleft'), '<'));
-                $criteria->add(new \Criteria('nright', $cat->getVar('nright'), '>'));
+                $criteria = new CriteriaCompo();
+                $criteria->add(new Criteria('nleft', $cat->getVar('nleft'), '<'));
+                $criteria->add(new Criteria('nright', $cat->getVar('nright'), '>'));
                 $catHandler->updateFieldValue('cat_nb_album', 'cat_nb_album + 1', $criteria);
             }
 
             // Update photo count
-            $criteria = new \CriteriaCompo();
-            $criteria->add(new \Criteria('nleft', $cat->getVar('nleft'), '<='));
-            $criteria->add(new \Criteria('nright', $cat->getVar('nright'), '>='));
+            $criteria = new CriteriaCompo();
+            $criteria->add(new Criteria('nleft', $cat->getVar('nleft'), '<='));
+            $criteria->add(new Criteria('nright', $cat->getVar('nright'), '>='));
             $catHandler->updateFieldValue('cat_nb_photo', 'cat_nb_photo + 1', $criteria);
 
             return 0;
@@ -862,8 +866,8 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
         $photoTitle = '',
         $photoDesc = '',
         $photoExtra = '',
-        $photoTag = '')
-    {
+        $photoTag = ''
+    ) {
         require_once XOOPS_ROOT_PATH . '/modules/extgallery/class/pear/Image/Transform.php';
 
         $permHandler = Extgallery\PublicPermHandler::getInstance();
@@ -872,7 +876,7 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
 
         // Replace all bad file name character
         $photoName = $this->makeFileName($dirtyPhotoName);
-        rename($this->getUploadPhotoPath() . $dirtyPhotoName, $this->getUploadPhotoPath() . $photoName);
+        \rename($this->getUploadPhotoPath() . $dirtyPhotoName, $this->getUploadPhotoPath() . $photoName);
 
         //DNPROSSI - changed photo_desc to photo_title
         // Making auto description
@@ -883,9 +887,8 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
         $originalName = '';
         // Save original photo
         if ($helper->getConfig('save_large') && $helper->getConfig('save_original')) {
-            $fileName     = explode('.', $photoName);
-            $originalName = md5(uniqid(mt_rand(), true)) . '.' . $fileName[1];
-            copy($this->getUploadPhotoPath() . $photoName, $this->getUploadPhotoPath() . 'original/' . $originalName);
+            $originalName = \bin2hex(\random_bytes(16)) . '.' . \pathinfo($photoName, \PATHINFO_EXTENSION);
+            \copy($this->getUploadPhotoPath() . $photoName, $this->getUploadPhotoPath() . 'original/' . $originalName);
         }
 
         $this->_largePhotoTreatment($photoName);
@@ -896,7 +899,7 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
 
         $imageDimension = $this->_getImageDimension($photoName);
 
-        $userId = is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
+        $userId = \is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
         $data   = [
             'cat_id'          => $catId,
             'photo_title'     => $photoTitle,
@@ -907,7 +910,7 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
             'photo_size'      => $this->getPhotoSize($photoName),
             'photo_res_x'     => $imageDimension['width'],
             'photo_res_y'     => $imageDimension['height'],
-            'photo_date'      => time(),
+            'photo_date'      => \time(),
             'photo_havelarge' => $this->_haveLargePhoto($photoName),
             'photo_approved'  => $permHandler->isAllowed($GLOBALS['xoopsUser'], 'public_autoapprove', $catId),
             'photo_extra'     => $photoExtra,
@@ -915,14 +918,15 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
         ];
 
         // Deleting working photo
-        unlink($this->getUploadPhotoPath() . $photoName);
+        \unlink($this->getUploadPhotoPath() . $photoName);
 
         $this->createPhoto($data);
 
         //        if (1 == $helper->getConfig('usetag') || (is_dir('../tag') || is_dir('../../tag'))) {
-        if (class_exists(Helper::class) && 1 == $helper->getConfig('usetag')) {
+        $helper = Helper::getInstance();
+        if (1 == $helper->getConfig('usetag') && \class_exists(\XoopsModules\Tag\TagHandler::class) && \xoops_isActiveModule('tag')) {
             $newid      = $this->db->getInsertId();
-            $tagHandler = \XoopsModules\Tag\Helper::getInstance()->getHandler('Tag'); // xoops_getModuleHandler('tag', 'tag');
+            $tagHandler = \XoopsModules\Tag\Helper::getInstance()->getHandler('Tag');
             $tagHandler->updateByItem($photoTag, $newid, 'extgallery', 0);
         }
 
@@ -940,18 +944,19 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      */
     public function getSearchedPhoto($queryArray, $condition, $limit, $start, $userId)
     {
-        $criteria = new \CriteriaCompo();
+        $criteria = new CriteriaCompo();
         if ($userId > 0) {
-            $criteria->add(new \Criteria('uid', $userId));
+            $criteria->add(new Criteria('uid', $userId));
         }
-        $criteria->add(new \Criteria('photo_approved', 1));
-        if ($queryArray && is_array($queryArray)) {
-            $subCriteria = new \CriteriaCompo();
+        $criteria->add(new Criteria('photo_approved', 1));
+        $criteria->add(Extgallery\Helper::getInstance()->getHandler('PublicCategory')->getCatRestrictCriteria());
+        if ($queryArray && \is_array($queryArray)) {
+            $subCriteria = new CriteriaCompo();
             foreach ($queryArray as $keyWord) {
-                $keyWordCriteria = new \CriteriaCompo();
-                $keyWordCriteria->add(new \Criteria('photo_title', '%' . $keyWord . '%', 'LIKE'));
-                $keyWordCriteria->add(new \Criteria('photo_desc', '%' . $keyWord . '%', 'LIKE'), 'OR');
-                $keyWordCriteria->add(new \Criteria('photo_name', '%' . $keyWord . '%', 'LIKE'), 'OR');
+                $keyWordCriteria = new CriteriaCompo();
+                $keyWordCriteria->add(new Criteria('photo_title', '%' . $keyWord . '%', 'LIKE'));
+                $keyWordCriteria->add(new Criteria('photo_desc', '%' . $keyWord . '%', 'LIKE'), 'OR');
+                $keyWordCriteria->add(new Criteria('photo_name', '%' . $keyWord . '%', 'LIKE'), 'OR');
                 $subCriteria->add($keyWordCriteria, $condition);
                 unset($keyWordCriteria);
             }
@@ -988,7 +993,7 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      */
     public function getPendingPhoto()
     {
-        $criteria = new \Criteria('photo_approved', 0);
+        $criteria = new Criteria('photo_approved', 0);
 
         return $this->getObjects($criteria);
     }
@@ -997,17 +1002,11 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
      * @param $criteria
      * @param $data
      */
-    public function addInCriteria(&$criteria, $data)
+    public function addInCriteria($criteria, $data)
     {
-        $count = count($data);
+        $count = \count($data);
         if ($count > 0) {
-            $in = '(' . $data[0];
-            array_shift($data);
-            foreach ($data as $elmt) {
-                $in .= ',' . $elmt;
-            }
-            $in .= ')';
-            $criteria->add(new \Criteria('cat_id', $in, 'IN'));
+            $criteria->add(new Criteria('cat_id', '(' . \implode(',', \array_map('intval', $data)) . ')', 'IN'));
         }
     }
 
@@ -1019,11 +1018,11 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
     public function getRandomPhoto($param)
     {
         $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
-        $criteria   = new \CriteriaCompo();
-        if (null !== $catHandler->getCatRestrictCriteria()) {
+        $criteria   = new CriteriaCompo();
+        if (false !== $catHandler->getCatRestrictCriteria()) {
             $criteria->add($catHandler->getCatRestrictCriteria());
         }
-        $criteria->add(new \Criteria('photo_approved', 1));
+        $criteria->add(new Criteria('photo_approved', 1));
         $this->addInCriteria($criteria, $param['cat']);
         $criteria->setSort('RAND()');
         $criteria->setLimit($param['limit']);
@@ -1040,9 +1039,9 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
     {
         $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
 
-        $criteria = new \CriteriaCompo();
+        $criteria = new CriteriaCompo();
         $criteria->add($catHandler->getCatRestrictCriteria());
-        $criteria->add(new \Criteria('photo_approved', 1));
+        $criteria->add(new Criteria('photo_approved', 1));
         $this->addInCriteria($criteria, $param['cat']);
         $criteria->setSort('photo_date');
         $criteria->setOrder('DESC');
@@ -1060,9 +1059,9 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
     {
         $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
 
-        $criteria = new \CriteriaCompo();
+        $criteria = new CriteriaCompo();
         $criteria->add($catHandler->getCatRestrictCriteria());
-        $criteria->add(new \Criteria('photo_approved', 1));
+        $criteria->add(new Criteria('photo_approved', 1));
         $this->addInCriteria($criteria, $param['cat']);
         $criteria->setSort('photo_hits');
         $criteria->setOrder('DESC');
@@ -1080,9 +1079,9 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
     {
         $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
 
-        $criteria = new \CriteriaCompo();
+        $criteria = new CriteriaCompo();
         $criteria->add($catHandler->getCatRestrictCriteria());
-        $criteria->add(new \Criteria('photo_approved', 1));
+        $criteria->add(new Criteria('photo_approved', 1));
         $this->addInCriteria($criteria, $param['cat']);
         $criteria->setSort('photo_rating');
         $criteria->setOrder('DESC');
@@ -1100,28 +1099,15 @@ class PhotoHandler extends Extgallery\PersistableObjectHandler
     {
         $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
 
-        $criteria = new \CriteriaCompo();
+        $criteria = new CriteriaCompo();
         $criteria->add($catHandler->getCatRestrictCriteria());
-        $criteria->add(new \Criteria('photo_approved', 1));
+        $criteria->add(new Criteria('photo_approved', 1));
         $this->addInCriteria($criteria, $param['cat']);
         $criteria->setSort('photo_ecard');
         $criteria->setOrder('DESC');
         $criteria->setLimit($param['limit']);
 
         return $this->getObjects($criteria);
-    }
-
-    /**
-     * @param $param
-     */
-    public function getTopSubmitter($param)
-    {
-        $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
-
-        $criteria = new \Criteria('');
-        $this->addInCriteria($criteria, $param['cat']);
-
-        echo $criteria->renderWhere();
     }
 
     /**

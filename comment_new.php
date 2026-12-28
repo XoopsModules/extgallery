@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ExtGallery User area
  *
@@ -10,26 +11,29 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
+use Xmf\Request;
 use XoopsModules\Extgallery;
 
-require_once dirname(dirname(__DIR__)) . '/mainfile.php';
+require_once \dirname(__DIR__, 2) . '/mainfile.php';
 
-$com_itemid = \Xmf\Request::getInt('com_itemid', 0, 'GET');
+$com_itemid = Request::getInt('com_itemid', 0, 'GET');
 if ($com_itemid > 0) {
     /** @var Extgallery\PublicPhotoHandler $photoHandler */
     $photoHandler = Extgallery\Helper::getInstance()->getHandler('PublicPhoto');
     /** @var Extgallery\Photo $photo */
     $photo = $photoHandler->getPhoto($com_itemid);
+    if (!$photo || !Extgallery\PublicPermHandler::getInstance()->isAllowed($GLOBALS['xoopsUser'], 'public_access', $photo->getVar('cat_id'))) {
+        redirect_header('index.php', 3, _NOPERM);
+    }
     if ($photo->getVar('photo_title')) {
         $title = $photo->getVar('photo_title');
     } else {
         $title = $photo->getVar('photo_desc');
     }
     $com_replytitle = $title;
-    require_once XOOPS_ROOT_PATH . '/include/comment_new.php';
+    require XOOPS_ROOT_PATH . '/include/comment_new.php';
 }

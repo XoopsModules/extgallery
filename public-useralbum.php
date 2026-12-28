@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ExtGallery User area
  *
@@ -10,29 +11,28 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
+use Xmf\Request;
 use XoopsModules\Extgallery;
 
 require_once __DIR__ . '/header.php';
 require_once XOOPS_ROOT_PATH . '/class/pagenav.php';
-//require_once XOOPS_ROOT_PATH . '/modules/extgallery/class/publicPerm.php';
 
 $GLOBALS['xoopsOption']['template_main'] = 'extgallery_public-useralbum.tpl';
 require_once XOOPS_ROOT_PATH . '/header.php';
 
-$userId = \Xmf\Request::getInt('id', 0, 'GET');
-$start  = \Xmf\Request::getInt('start', 0, 'GET');
+$userId = Request::getInt('id', 0, 'GET');
+$start  = Request::getInt('start', 0, 'GET');
 
 $ajaxeffect = $helper->getConfig('use_ajax_effects');
 $xoopsTpl->assign('use_ajax_effects', $ajaxeffect);
 
 //HACK BLUETEEN TO SORT PHOTOS BY USERS
 //photo_date - photo_title - photo_hits - photo_rating
-if (\Xmf\Request::hasVar('sortby', 'GET')
+if (Request::hasVar('sortby', 'GET')
     && ('photo_date' === $_GET['sortby']
         || 'photo_title' === $_GET['sortby']
         || 'photo_hits' === $_GET['sortby']
@@ -43,7 +43,7 @@ if (\Xmf\Request::hasVar('sortby', 'GET')
 }
 
 //ASC ou DESC
-if (\Xmf\Request::hasVar('orderby', 'GET') && ('DESC' === $_GET['orderby'] || 'ASC' === $_GET['orderby'])) {
+if (Request::hasVar('orderby', 'GET') && ('DESC' === $_GET['orderby'] || 'ASC' === $_GET['orderby'])) {
     $orderby = $_GET['orderby'];
 } else {
     $orderby = $GLOBALS['xoopsModuleConfig']['display_set_order'];
@@ -125,7 +125,7 @@ if (count($photos) > 0) {
 }
 
 $jquery = $helper->getConfig('enable_jquery');
-$xoopsTpl->assign('jquery', $jquery);
+$xoopsTpl->assign('jquery', $jquery ?: null);
 if (1 == $jquery && 'none' !== $ajaxeffect) {
     $xoTheme->addScript('browse.php?Frameworks/jquery/jquery.js');
     switch ($ajaxeffect) {
@@ -164,8 +164,8 @@ $xoTheme->addStylesheet('modules/extgallery/assets/css/style.css');
 $lang = ['hits' => _MD_EXTGALLERY_HITS, 'comments' => _MD_EXTGALLERY_COMMENTS, 'albumName' => $albumName];
 $xoopsTpl->assign('lang', $lang);
 
-$xoopsTpl->assign('enableExtra', $helper->getConfig('display_extra_field'));
-$xoopsTpl->assign('enableRating', $helper->getConfig('enable_rating'));
+$xoopsTpl->assign('enableExtra', $helper->getConfig('display_extra_field') ?: null);
+$xoopsTpl->assign('enableRating', $helper->getConfig('enable_rating') ?: null);
 $xoopsTpl->assign('nbColumn', $helper->getConfig('nb_column'));
 $xoopsTpl->assign('extgalleryName', $xoopsModule->getVar('name'));
 $xoopsTpl->assign('disp_ph_title', $helper->getConfig('disp_ph_title'));
@@ -189,12 +189,12 @@ if ('album' === $helper->getConfig('info_view') || 'both' === $helper->getConfig
 } else {
     $enable_info = 1;
 }
-$xoopsTpl->assign('enable_info', $enable_info);
-$xoopsTpl->assign('enable_photo_hits', $helper->getConfig('enable_photo_hits'));
-$xoopsTpl->assign('enable_submitter_lnk', $helper->getConfig('enable_submitter_lnk'));
-$xoopsTpl->assign('enable_show_comments', $helper->getConfig('enable_show_comments'));
-$xoopsTpl->assign('enable_date', $helper->getConfig('enable_date'));
-$xoopsTpl->assign('show_rss', $helper->getConfig('show_rss'));
+$xoopsTpl->assign('enable_info', $enable_info ?: null);
+$xoopsTpl->assign('enable_photo_hits', $helper->getConfig('enable_photo_hits') ?: null);
+$xoopsTpl->assign('enable_submitter_lnk', $helper->getConfig('enable_submitter_lnk') ?: null);
+$xoopsTpl->assign('enable_show_comments', $helper->getConfig('enable_show_comments') ?: null);
+$xoopsTpl->assign('enable_date', $helper->getConfig('enable_date') ?: null);
+$xoopsTpl->assign('show_rss', $helper->getConfig('show_rss') ?: null);
 
 //for tooltip
 $xoopsTpl->assign('album_tooltip_borderwidth', $helper->getConfig('album_tooltip_borderwidth'));

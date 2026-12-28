@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ExtGallery User area
  *
@@ -10,22 +11,26 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
+use Xmf\Request;
 use XoopsModules\Extgallery;
 
 require_once __DIR__ . '/header.php';
-//require_once XOOPS_ROOT_PATH . '/modules/extgallery/class/publicPerm.php';
+$GLOBALS['xoopsLogger']->activated = false; // the answer is a picture
 
-$photoId = \Xmf\Request::getInt('id', 0, 'GET');
+$photoId = Request::getInt('id', 0, 'GET');
 
 /** @var Extgallery\PublicPhotoHandler $photoHandler */
 /** @var Extgallery\Photo $photo */
 $photoHandler = Extgallery\Helper::getInstance()->getHandler('PublicPhoto');
-$photo        = $photoHandler->get($photoId);
+$photo        = $photoHandler->getPhoto($photoId);
+if (!$photo) {
+    http_response_code(404);
+    exit;
+}
 
 switch (mb_strtolower(mb_strrchr($photo->getVar('photo_name'), '.'))) {
     case '.png':
@@ -52,14 +57,12 @@ $permHandler = Extgallery\PublicPermHandler::getInstance();
 if (0 == $photo->getVar('cat_id')) {
     header('Content-type: image/jpeg');
     readfile(XOOPS_ROOT_PATH . '/modules/extgallery/assets/images/dont-exist.jpg');
-
     // If user is allowed to view this picture
 } elseif ($permHandler->isAllowed($xoopsUser, 'public_access', $photo->getVar('cat_id'))) {
     $photo = $photoHandler->objectToArray($photo);
 
-    header('Content-type: ' . $type . '');
+    header('Content-type: ' . $type);
     readfile(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/thumb/thumb_' . $photo['photo_name']);
-
     // If user isn't allowed to view this picture
 } else {
     header('Content-type: image/jpeg');

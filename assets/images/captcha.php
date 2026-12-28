@@ -25,6 +25,6 @@ require_once dirname(dirname(dirname(dirname(__DIR__)))) . '/mainfile.php';
 
 //require_once dirname(dirname(__DIR__)) . '/class/php-captcha.inc.php';
 
-$aFonts         = dirname(__DIR__) . '/fonts/AllStarResort.ttf';
+$aFonts         = [dirname(__DIR__) . '/fonts/AllStarResort.ttf'];
 $oVisualCaptcha = new Extgallery\PhpCaptcha($aFonts, 200, 60);
 $oVisualCaptcha->Create();

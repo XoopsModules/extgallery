@@ -1,4 +1,4 @@
-<{if $formselectcat}>
+<{if !empty($formselectcat)}>
     <fieldset>
         <legend style="font-weight:bold; color:#990000;"><{$smarty.const._AM_EXTGALLERY_MODDELETE_PUBLICCAT}></legend>
         <fieldset>
@@ -9,7 +9,7 @@
     </fieldset>
 <{/if}>
 
-<{if $formcreatecat}>
+<{if !empty($formcreatecat)}>
     <fieldset>
         <legend style="font-weight:bold; color:#990000;"><{$smarty.const._AM_EXTGALLERY_ADD_PUBLIC_CAT}></legend>
         <fieldset>
@@ -20,7 +20,7 @@
     </fieldset>
 <{/if}>
 
-<{if $formmodifcat}>
+<{if !empty($formmodifcat)}>
     <fieldset>
         <legend style="font-weight:bold; color:#990000;"><{$smarty.const._AM_EXTGALLERY_MOD_PUBLIC_CAT}></legend>
         <div><{$formmodifcat}></div>

@@ -7,7 +7,7 @@
             </td>
             <td id="viewecardtd">
                 <div class="txtright">
-                    <img src="<{xoAppUrl modules/extgallery/}>assets/images/stamp.gif"
+                    <img src="<{xoAppUrl 'modules/extgallery/'}>assets/images/stamp.gif"
                          alt="<{$ecard.ecard_greetings}>">
                 </div>
                 <h2><{$ecard.ecard_greetings}></h2>
@@ -19,6 +19,6 @@
         </tr>
     </table>
     <p class="txtcenter">
-        <a title="<{$lang.clickFormMore}>" href="<{xoAppUrl modules/extgallery/}>"><{$lang.clickFormMore}></a>
+        <a title="<{$lang.clickFormMore}>" href="<{xoAppUrl 'modules/extgallery/'}>"><{$lang.clickFormMore}></a>
     </p>
 </div>

@@ -186,4 +186,49 @@ class Utility extends \XoopsObject
 
         return $truncate;
     }
+
+    /**
+     * An action that changes something is accepted only as a sent form with a valid token
+     *
+     * @param string $url where to go if the check fails
+     */
+    public static function requireToken($url)
+    {
+        if ('POST' !== \Xmf\Request::getMethod() || !$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header($url, 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()) ?: _NOPERM);
+        }
+    }
+
+    /**
+     * Tells by the contents of a file, not by its name, if it is a picture the gallery can handle
+     *
+     * @param string $path
+     *
+     * @return bool
+     */
+    public static function isPicture($path)
+    {
+        $size = is_file($path) ? @getimagesize($path) : false;
+
+        return is_array($size) && in_array($size[2], [IMAGETYPE_GIF, IMAGETYPE_JPEG, IMAGETYPE_PNG], true);
+    }
+
+    /**
+     * Lists the pictures that wait in the batch folder
+     *
+     * @param string $folder with a slash at the end
+     *
+     * @return string[]
+     */
+    public static function getBatchPictures($folder)
+    {
+        $pictures = [];
+        foreach (is_dir($folder) ? scandir($folder) : [] as $file) {
+            if (in_array(mb_strtolower(pathinfo($file, PATHINFO_EXTENSION)), ['gif', 'jpg', 'jpeg', 'png'], true) && static::isPicture($folder . $file)) {
+                $pictures[] = $file;
+            }
+        }
+
+        return $pictures;
+    }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ExtGallery User area
  *
@@ -10,34 +11,37 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
 use Xmf\Request;
-use XoopsModules\Extgallery;
+use XoopsModules\Extgallery\{
+    Helper,
+    PublicPermHandler
+};
 
+/** @var Helper $helper */
 require_once __DIR__ . '/header.php';
 
 $GLOBALS['xoopsOption']['template_main'] = 'extgallery_public-photo.tpl';
 require_once XOOPS_ROOT_PATH . '/header.php';
 
-/** @var Extgallery\Helper $helper */
-$helper = Extgallery\Helper::getInstance();
+$helper = Helper::getInstance();
 
-if (!isset($_GET['photoId'])) {
-    $photoId = 0;
-} else {
-    $photoId = \Xmf\Request::getInt('photoId', 0, 'GET');
-}
-/** @var Extgallery\PublicCategoryHandler $catHandler */
-$catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
-/** @var Extgallery\PublicPhotoHandler $photoHandler */
-$photoHandler = Extgallery\Helper::getInstance()->getHandler('PublicPhoto');
-/** @var Extgallery\PublicRatingHandler $ratingHandler */
-$ratingHandler = Extgallery\Helper::getInstance()->getHandler('PublicRating');
-$permHandler   = Extgallery\PublicPermHandler::getInstance();
+//if (!isset($_GET['photoId'])) {
+//    $photoId = 0;
+//} else {
+$photoId = Request::getInt('photoId', 0, 'GET');
+//}
+
+/** @var PublicCategoryHandler $catHandler */
+$catHandler = Helper::getInstance()->getHandler('PublicCategory');
+/** @var PublicPhotoHandler $photoHandler */
+$photoHandler = Helper::getInstance()->getHandler('PublicPhoto');
+/** @var PublicRatingHandler $ratingHandler */
+$ratingHandler = Helper::getInstance()->getHandler('PublicRating');
+$permHandler   = PublicPermHandler::getInstance();
 
 $photoObj = $photoHandler->getPhoto($photoId);
 
@@ -49,7 +53,7 @@ if (!$photoObj) {
 $photo = $photoHandler->objectToArray($photoObj, ['cat_id', 'uid']);
 
 // Check the category access permission
-$permHandler = Extgallery\PublicPermHandler::getInstance();
+$permHandler = PublicPermHandler::getInstance();
 if (!$permHandler->isAllowed($GLOBALS['xoopsUser'], 'public_access', $photo['cat']['cat_id'])) {
     redirect_header('index.php', 3, _NOPERM);
 }
@@ -61,7 +65,7 @@ if (null !== Request::getString('HTTP_REFERER', '', 'SERVER') && basename(Reques
 }
 
 // Plugin traitement
-$plugin = Extgallery\Helper::getInstance()->getHandler('Plugin');
+$plugin = Helper::getInstance()->getHandler('Plugin');
 $params = ['catId' => $photo['cat']['cat_id'], 'photoId' => $photo['photo_id'], 'link' => []];
 $plugin->triggerEvent('photoAlbumLink', $params);
 $photo['link'] = $params['link'];
@@ -78,7 +82,7 @@ $xoopsTpl->assign('catPath', $catPath);
 $photosIds = $photoHandler->getPhotoAlbumId($photoObj->getVar('cat_id'));
 
 $nbPhoto = 0;
-if ($photosIds && is_array($photosIds)) {
+if ($photosIds && \is_array($photosIds)) {
     $nbPhoto = count($photosIds);
 }
 $currentPhotoPlace = array_search($photoId, $photosIds, true);
@@ -139,9 +143,10 @@ $lang = [
 $xoopsTpl->assign('lang', $lang);
 
 if ($helper->getConfig('enable_rating')) {
-    $xoopsTpl->assign('canRate', $permHandler->isAllowed($GLOBALS['xoopsUser'], 'public_rate', $cat['cat_id']));
+    $xoopsTpl->assign('rateToken', $GLOBALS['xoopsSecurity']->getTokenHTML());
+    $xoopsTpl->assign('canRate', $permHandler->isAllowed($GLOBALS['xoopsUser'], 'public_rate', $cat['cat_id']) ?: null);
 } else {
-    $xoopsTpl->assign('canRate', false);
+    $xoopsTpl->assign('canRate', null);
     //DNPROSSI - added preferences option - enable_rating
     $xoopsTpl->assign('enable_rating', $helper->getConfig('enable_rating'));
 }
@@ -150,9 +155,9 @@ if ($helper->getConfig('enable_rating')) {
 //  enable_info, enable_resolution, enable_download, enable_date
 //  enable_ecards, enable_submitter_lnk, enable_photo_hits
 //if ('photo' === $helper->getConfig('info_view') || 'both' === $helper->getConfig('info_view')) {
-if (in_array($helper->getConfig('info_view'), ['photo', 'both'])) {
+if (in_array($helper->getConfig('info_view'), ['photo', 'both'], true)) {
     //    if ('public' === $helper->getConfig('pubusr_info_view') || 'both' === $helper->getConfig('pubusr_info_view')) {
-    if (in_array($helper->getConfig('pubusr_info_view'), ['public', 'both'])) {
+    if (in_array($helper->getConfig('pubusr_info_view'), ['public', 'both'], true)) {
         if (0 == $helper->getConfig('enable_info')) {
             $enable_info = $helper->getConfig('enable_info');
         } else {
@@ -165,32 +170,33 @@ if (in_array($helper->getConfig('info_view'), ['photo', 'both'])) {
     $enable_info = 1;
 }
 
-$xoopsTpl->assign('enable_info', $enable_info);
-$xoopsTpl->assign('enable_resolution', $helper->getConfig('enable_resolution'));
-$xoopsTpl->assign('enable_download', $helper->getConfig('enable_download'));
-$xoopsTpl->assign('enable_date', $helper->getConfig('enable_date'));
+$xoopsTpl->assign('enable_info', $enable_info ?: null);
+$xoopsTpl->assign('enable_resolution', $helper->getConfig('enable_resolution') ?: null);
+$xoopsTpl->assign('enable_download', $helper->getConfig('enable_download') ?: null);
+$xoopsTpl->assign('enable_date', $helper->getConfig('enable_date') ?: null);
 $xoopsTpl->assign('enable_ecards', $helper->getConfig('enable_ecards'));
-$xoopsTpl->assign('enable_submitter_lnk', $helper->getConfig('enable_submitter_lnk'));
-$xoopsTpl->assign('enable_photo_hits', $helper->getConfig('enable_photo_hits'));
+$xoopsTpl->assign('enable_submitter_lnk', $helper->getConfig('enable_submitter_lnk') ?: null);
+$xoopsTpl->assign('enable_photo_hits', $helper->getConfig('enable_photo_hits') ?: null);
 $xoopsTpl->assign('show_social_book', $helper->getConfig('show_social_book'));
 
-$xoopsTpl->assign('enableExtra', $helper->getConfig('display_extra_field'));
-$xoopsTpl->assign('canSendEcard', $permHandler->isAllowed($GLOBALS['xoopsUser'], 'public_ecard', $cat['cat_id']));
+$xoopsTpl->assign('enableExtra', $helper->getConfig('display_extra_field') ?: null);
+$xoopsTpl->assign('canSendEcard', $permHandler->isAllowed($GLOBALS['xoopsUser'], 'public_ecard', $cat['cat_id']) ?: null);
 $xoopsTpl->assign('canDownload', $permHandler->isAllowed($GLOBALS['xoopsUser'], 'public_download', $cat['cat_id']));
 
 $xoopsTpl->assign('extgalleryName', $xoopsModule->getVar('name'));
 $xoopsTpl->assign('disp_ph_title', $helper->getConfig('disp_ph_title'));
 $xoopsTpl->assign('display_type', $helper->getConfig('display_type'));
-$xoopsTpl->assign('show_rss', $helper->getConfig('show_rss'));
+$xoopsTpl->assign('show_rss', $helper->getConfig('show_rss') ?: null);
 
 // For xoops tag
-if ((1 == $helper->getConfig('usetag')) && is_dir('../tag')) {
-    require_once XOOPS_ROOT_PATH . '/modules/tag/include/tagbar.php';
-    $xoopsTpl->assign('tagbar', tagBar($photo['photo_id'], $catid = 0));
+$helper = Helper::getInstance();
+if (1 == $helper->getConfig('use_tags') && \class_exists(\XoopsModules\Tag\Tagbar::class) && \xoops_isActiveModule('tag')) {
+    $tagbar = new \XoopsModules\Tag\Tagbar();
+    $xoopsTpl->assign('tagbar', $tagbar->getTagbar($photo['photo_id'], $catid = 0));
     $xoopsTpl->assign('tags', true);
 } else {
-    $xoopsTpl->assign('tags', false);
+    $xoopsTpl->assign('tags', null);
 }
 
-require_once XOOPS_ROOT_PATH . '/include/comment_view.php';
+require XOOPS_ROOT_PATH . '/include/comment_view.php';
 require_once XOOPS_ROOT_PATH . '/footer.php';

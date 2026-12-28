@@ -37,6 +37,7 @@ $module_id = $xoopsModule->getVar('mid');
 
 switch ($step) {
     case 'enreg':
+        Extgallery\Utility::requireToken('perm-quota.php');
         /** @var \XoopsGroupPermHandler $grouppermHandler */
         $grouppermHandler = xoops_getHandler('groupperm');
         if ('public' === $_POST['type']) {
@@ -46,9 +47,9 @@ switch ($step) {
             $criteria->add(new \Criteria('gperm_modid', $module_id));
             $grouppermHandler->deleteAll($criteria);
 
-            foreach ($_POST['perms']['extgallery_public_mask']['group'] as $groupId => $perms) {
+            foreach ($_POST['perms']['extgallery_public_mask']['group'] ?? [] as $groupId => $perms) {
                 foreach (array_keys($perms) as $perm) {
-                    $grouppermHandler->addRight('extgallery_public_mask', $perm, $groupId, $module_id);
+                    $grouppermHandler->addRight('extgallery_public_mask', (int)$perm, (int)$groupId, $module_id);
                 }
             }
         }
@@ -59,12 +60,11 @@ switch ($step) {
     case 'default':
     default:
 
-        $permArray       = require_once XOOPS_ROOT_PATH . '/modules/extgallery/include/perm.php';
+        $permArray       = require XOOPS_ROOT_PATH . '/modules/extgallery/include/perm.php';
         $modulePermArray = $permArray['modulePerm'];
         $pluginPermArray = $permArray['pluginPerm'];
 
         xoops_cp_header();
-        ob_end_flush();
         /** @var \XoopsMemberHandler $memberHandler */
         $memberHandler = xoops_getHandler('member');
         /** @var \XoopsGroupPermHandler $grouppermHandler */
@@ -85,7 +85,7 @@ switch ($step) {
          */
         function getChecked($array, $v)
         {
-            if (in_array($v, $array, true)) {
+            if (in_array((int)$v, array_map('intval', $array), true)) {
                 return ' checked';
             }
 
@@ -242,6 +242,7 @@ switch ($step) {
         }
         echo '<input type="hidden" name="type" value="public">';
         echo '<input type="hidden" name="step" value="enreg">';
+        echo $GLOBALS['xoopsSecurity']->getTokenHTML();
         echo '<tr><td colspan="' . $nbPerm . '" style="text-align:center;" class="head"><input type="submit" value="' . _SUBMIT . '"></td></tr></form>';
         echo '</table><br>';
 

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ExtGallery Block settings
  * Manage all Blocks
@@ -11,9 +12,8 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  * @param array $options
  * @return array
  */
@@ -228,7 +228,7 @@ function implodeArray2Dextgallery($sep, $array)
         if ($i) {
             $str .= $sep;
         }
-        $str .= $array[$i];
+        $str .= $iValue;
     }
 
     return $str;
@@ -247,10 +247,13 @@ function extgalleryTopSubmitterShow($options)
     $block   = [];
     if (0 != $options[1]) {
         $cat     = array_slice($options, 1); //Get information about categories to display
-        $catauth = implodeArray2Dextgallery(',', $cat); //Creation of categories list to use - separated by a coma
+        $catauth = implode(',', array_map('intval', $cat)); //Creation of categories list to use - separated by a coma
     }
     $sql = 'SELECT uid, count(photo_id) AS countphoto FROM ' . $xoopsDB->prefix('extgallery_publicphoto');
-    $sql .= ' WHERE (uid>0)';
+    // Only approved photos of albums that the visitor may see
+    $user    = is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser'] : '';
+    $allowed = Extgallery\PublicPermHandler::getInstance()->getAuthorizedPublicCat($user, 'public_access');
+    $sql     .= ' WHERE (uid>0) AND photo_approved = 1 AND cat_id IN (' . implode(',', $allowed ?: [0]) . ')';
     if (0 != $options[1]) {
         $sql .= ' AND cat_id IN (' . $catauth . ')';
     }

@@ -1,5 +1,5 @@
-<{if $jquery}>
-    <{if $use_slideshow_effects == galleryview}>
+<{if !empty($jquery)}>
+    <{if $use_slideshow_effects == 'galleryview'}>
         <script type="text/javascript">
             $(document).ready(function () {
                 $('#gallery').galleryView({
@@ -15,7 +15,7 @@
                     filmstrip_position: '<{$galleryview_position}>',
                     overlay_position: '<{$galleryview_position}>',
                     easing: '<{$galleryview_easing}>',
-                    theme_path: '<{xoAppUrl browse.php?modules/extgallery/assets/images/galleryview/}>'
+                    theme_path: "<{xoAppUrl 'browse.php?modules/extgallery/assets/images/galleryview/'}>"
                 });
             });
         </script>
@@ -55,7 +55,7 @@
             }
         </style>
     <{/if}>
-    <{if $use_slideshow_effects == galleria}>
+    <{if $use_slideshow_effects == 'galleria'}>
         <style>
             .content {
                 color: #eee;
@@ -77,10 +77,10 @@
             }
 
             .galleria-thumb-nav-left, .galleria-thumb-nav-right, .galleria-info-link, .galleria-info-close, .galleria-image-nav-left, .galleria-image-nav-right {
-                background: url(<{xoAppUrl modules/extgallery/}> assets/images/galleria/ <{$galleria_bgimg}> .png };;
+                background: url("<{xoAppUrl 'modules/extgallery/'}>" assets/images/galleria/ <{$galleria_bgimg}> .png };;
         </style>
     <{/if}>
-    <{if $use_slideshow_effects == microgallery}>
+    <{if $use_slideshow_effects == 'microgallery'}>
         <script type="text/javascript">
             $(function () {
                 $("#mG1").microgallery({
@@ -92,15 +92,15 @@
         </script>
     <{/if}>
 <{else}>
-    <{if $use_slideshow_effects == galleryview}>
+    <{if $use_slideshow_effects == 'galleryview'}>
         <link rel="stylesheet" type="text/css"
-              href="<{xoAppUrl browse.php?modules/extgallery/assets/js/galleryview/galleryview.css}>">
+              href="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/galleryview/galleryview.css'}>">
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/galleryview/galleryview.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/galleryview/galleryview.js'}>"></script>
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/galleryview/timers.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/galleryview/timers.js'}>"></script>
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/galleryview/easing.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/galleryview/easing.js'}>"></script>
         <script type="text/javascript">
             $(document).ready(function () {
                 $('#gallery').galleryView({
@@ -116,7 +116,7 @@
                     filmstrip_position: '<{$galleryview_position}>',
                     overlay_position: '<{$galleryview_position}>',
                     easing: '<{$galleryview_easing}>',
-                    theme_path: '<{xoAppUrl browse.php?modules/extgallery/assets/images/galleryview/}>'
+                    theme_path: "<{xoAppUrl 'browse.php?modules/extgallery/assets/images/galleryview/'}>"
                 });
             });
         </script>
@@ -156,9 +156,9 @@
             }
         </style>
     <{/if}>
-    <{if $use_slideshow_effects == galleria}>
+    <{if $use_slideshow_effects == 'galleria'}>
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/galleria/galleria.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/galleria/galleria.js'}>"></script>
         <style>
             .content {
                 color: #eee;
@@ -180,12 +180,12 @@
             }
 
             .galleria-thumb-nav-left, .galleria-thumb-nav-right, .galleria-info-link, .galleria-info-close, .galleria-image-nav-left, .galleria-image-nav-right {
-                background: url(<{xoAppUrl modules/extgallery/}> assets/images/galleria/ <{$galleria_bgimg}> .png };;
+                background: url("<{xoAppUrl 'modules/extgallery/'}>" assets/images/galleria/ <{$galleria_bgimg}> .png };;
         </style>
     <{/if}>
-    <{if $use_slideshow_effects == microgallery}>
+    <{if $use_slideshow_effects == 'microgallery'}>
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/microgallery/jquery.microgallery.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/microgallery/jquery.microgallery.js'}>"></script>
         <script type="text/javascript">
             $(function () {
                 $("#mG1").microgallery({
@@ -196,38 +196,38 @@
             });
         </script>
         <link rel="stylesheet" type="text/css"
-              href="<{xoAppUrl browse.php?modules/extgallery/assets/js/microgallery/style.css}>">
+              href="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/microgallery/style.css'}>">
     <{/if}>
-    <{if $use_slideshow_effects == galleriffic}>
+    <{if $use_slideshow_effects == 'galleriffic'}>
         <link rel="stylesheet" type="text/css"
-              href="<{xoAppUrl browse.php?modules/extgallery/assets/js/galleriffic/galleriffic2.css}>">
+              href="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/galleriffic/galleriffic2.css'}>">
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/galleriffic/jquery.galleriffic.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/galleriffic/jquery.galleriffic.js'}>"></script>
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/galleriffic/jquery.history.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/galleriffic/jquery.history.js'}>"></script>
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/galleriffic/jquery.opacityrollover.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/galleriffic/jquery.opacityrollover.js'}>"></script>
     <{/if}>
 <{/if}>
 
 <div class="extgallery">
     <a title="<{$extgalleryName}>"
-       href="<{xoAppUrl modules/extgallery/}>"><{$extgalleryName}></a><{foreach item=node from=$catPath name=breadcrumb}>
+       href="<{xoAppUrl 'modules/extgallery/'}>"><{$extgalleryName}></a><{foreach item=node from=$catPath|default:null name=breadcrumb}>
     <img src="assets/images/breadcrumb-link.gif"
          alt="BreadCrumb"> <a
             title="<{$node.cat_name}>"
-            href="<{xoAppUrl modules/extgallery/}>public-categories.php?id=<{$node.cat_id}>"><{$node.cat_name}></a><{/foreach}>
+            href="<{xoAppUrl 'modules/extgallery/'}>public-categories.php?id=<{$node.cat_id}>"><{$node.cat_name}></a><{/foreach}>
     <img src="assets/images/breadcrumb-link.gif"
          alt="BreadCrumb"> <{$cat.cat_name}>
 
-    <{if $use_slideshow_effects == galleryview}>
+    <{if $use_slideshow_effects == 'galleryview'}>
         <ul id="gallery">
-            <{foreach item=photo from=$photos}>
+            <{foreach item=photo from=$photos|default:null}>
                 <li>
                     <div class="panel-overlay">
                         <h2><{$photo.photo_title}></h2>
                         <{$photo.photo_desc}> <a title="<{$photo.photo_title}>"
-                                                 href="<{xoAppUrl modules/extgallery/}>public-photo.php?photoId=<{$photo.photo_id}>"><{$smarty.const._MD_EXTGALLERY_MOREINFO}></a></p>
+                                                 href="<{xoAppUrl 'modules/extgallery/'}>public-photo.php?photoId=<{$photo.photo_id}>"><{$smarty.const._MD_EXTGALLERY_MOREINFO}></a></p>
                     </div>
                     <img class="galleryview_imagesize"
                          src="<{$xoops_url}>/uploads/extgallery/public-photo/medium/<{$photo.photo_name}>"
@@ -238,10 +238,10 @@
     <{/if}>
 
 
-    <{if $use_slideshow_effects == galleria}>
+    <{if $use_slideshow_effects == 'galleria'}>
         <div class="content">
             <div id="galleria">
-                <{foreach item=photo from=$photos}>
+                <{foreach item=photo from=$photos|default:null}>
                     <img src="<{$xoops_url}>/uploads/extgallery/public-photo/medium/<{$photo.photo_name}>"
                          alt="<{$photo.photo_desc}>" title="<{$photo.photo_title}>">
                 <{/foreach}>
@@ -249,10 +249,10 @@
         </div>
     <{/if}>
 
-    <{if $use_slideshow_effects == microgallery}>
+    <{if $use_slideshow_effects == 'microgallery'}>
         <div class="extmicrogallery">
             <div id="mG1" class="microGallery">
-                <{foreach item=photo from=$photos}>
+                <{foreach item=photo from=$photos|default:null}>
                     <img src="<{$xoops_url}>/uploads/extgallery/public-photo/medium/<{$photo.photo_name}>"
                          alt="<{$photo.photo_desc}>" title="<{$photo.photo_title}>">
                 <{/foreach}>
@@ -260,7 +260,7 @@
         </div>
     <{/if}>
 
-    <{if $use_slideshow_effects == galleriffic}>
+    <{if $use_slideshow_effects == 'galleriffic'}>
         <div id="galleriffic_page" class="page">
             <div id="galleriffic_container" class="container">
                 <div id="gallery" class="content">
@@ -275,7 +275,7 @@
                 </div>
                 <div id="thumbs" class="navigation">
                     <ul class="thumbs noscript">
-                        <{foreach item=photo from=$photos}>
+                        <{foreach item=photo from=$photos|default:null}>
                             <li>
                                 <a class="thumb" name="<{$photo.photo_name}>"
                                    href="<{$xoops_url}>/uploads/extgallery/public-photo/medium/<{$photo.photo_name}>"
@@ -289,10 +289,10 @@
                                     <div class="image-desc"><{if $galleriffic_show_descr == 1}><{$photo.photo_desc}><{/if}></div>
                                     <div class="download"><{if $galleriffic_download == 1}><a
                                             title="<{$photo.photo_title}>"
-                                            href="<{xoAppUrl modules/extgallery/}>public-download.php?id=<{$photo.photo_id}>"><{$smarty.const._MD_EXTGALLERY_GFIC_DOWNLOAD}></a><{/if}>
+                                            href="<{xoAppUrl 'modules/extgallery/'}>public-download.php?id=<{$photo.photo_id}>"><{$smarty.const._MD_EXTGALLERY_GFIC_DOWNLOAD}></a><{/if}>
                                     </div>
                                     <div class="info"><a title="<{$photo.photo_title}>"
-                                                         href="<{xoAppUrl modules/extgallery/}>public-photo.php?photoId=<{$photo.photo_id}>"><{$smarty.const._MD_EXTGALLERY_MOREINFO}></a>
+                                                         href="<{xoAppUrl 'modules/extgallery/'}>public-photo.php?photoId=<{$photo.photo_id}>"><{$smarty.const._MD_EXTGALLERY_MOREINFO}></a>
                                     </div>
                                 </div>
                             </li>
@@ -304,15 +304,15 @@
         </div>
     <{/if}>
 
-    <{if $show_rss}>
+    <{if !empty($show_rss)}>
         <div id="rss">
-            <a href="<{xoAppUrl modules/extgallery/public-rss.php?id=}><{$extgalleryID}>"
+            <a href="<{xoAppUrl 'modules/extgallery/public-rss.php'}>?id=<{$extgalleryID|default:0}>"
                title="<{$smarty.const._MD_EXTGALLERY_ALBUMRSS}>">
-                <img src="<{xoAppUrl modules/extgallery/assets/images/feedblue.png}>"
+                <img src="<{xoAppUrl 'modules/extgallery/assets/images/feedblue.png'}>"
                      alt="<{$smarty.const._MD_EXTGALLERY_ALBUMRSS}>">
             </a>
-            <a href="<{xoAppUrl modules/extgallery/public-rss.php}>" title="<{$smarty.const._MD_EXTGALLERY_RSS}>">
-                <img src="<{xoAppUrl modules/extgallery/assets/images/feed.png}>"
+            <a href="<{xoAppUrl 'modules/extgallery/public-rss.php'}>" title="<{$smarty.const._MD_EXTGALLERY_RSS}>">
+                <img src="<{xoAppUrl 'modules/extgallery/assets/images/feed.png'}>"
                      alt="<{$smarty.const._MD_EXTGALLERY_RSS}>">
             </a>
         </div>
@@ -321,10 +321,10 @@
     <{include file='db:system_notification_select.tpl'}>
 </div>
 
-<{if $use_slideshow_effects == galleria}>
+<{if $use_slideshow_effects == 'galleria'}>
     <script type="text/javascript">
         // Load the classic theme
-        Galleria.loadTheme('<{xoAppUrl browse.php?modules/extgallery/assets/js/galleria/galleria.classic.min.js}>');
+        Galleria.loadTheme("<{xoAppUrl 'browse.php?modules/extgallery/assets/js/galleria/galleria.classic.min.js'}>" );
 
         // Initialize Galleria
         Galleria.run('#galleria');
@@ -339,7 +339,7 @@
     </script>
 <{/if}>
 
-<{if $use_slideshow_effects == galleriffic}>
+<{if $use_slideshow_effects == 'galleriffic'}>
     <script type="text/javascript">
         jQuery(document).ready(function ($) {
             // Initially set opacity on thumbs and add

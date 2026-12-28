@@ -182,23 +182,20 @@ class Image_Transform_Driver_GD extends Image_Transform
      */
     public function addBorder($border_width = null, $color = '')
     {
+        $border_width = (int)$border_width;
+        if ($border_width < 1) {
+            return true;
+        }
         $this->new_x = $this->img_x + 2 * $border_width;
         $this->new_y = $this->img_y + 2 * $border_width;
 
-        $new_img = $this->_createImage($new_x, $new_y, $this->true_color);
-
-        $options = ['pencilColor', $color];
-        $color   = $this->_getColor('pencilColor', $options, [0, 0, 0]);
-        if ($color) {
-            if ($this->true_color) {
-                $c = imagecolorresolve($this->imageHandle, $color[0], $color[1], $color[2]);
-                imagefill($new_img, 0, 0, $c);
-            } else {
-                imagecolorset($new_img, imagecolorat($new_img, 0, 0), $color[0], $color[1], $color[2]);
-            }
-        }
+        $new_img = $this->_createImage($this->new_x, $this->new_y, true);
+        $color   = $this->_getColor('pencilColor', ['pencilColor' => $color], [0, 0, 0]);
+        imagefill($new_img, 0, 0, imagecolorallocate($new_img, $color[0], $color[1], $color[2]));
         imagecopy($new_img, $this->imageHandle, $border_width, $border_width, 0, 0, $this->img_x, $this->img_y);
         $this->imageHandle = $new_img;
+        $this->img_x       = $this->new_x;
+        $this->img_y       = $this->new_y;
         $this->resized     = true;
 
         return true;

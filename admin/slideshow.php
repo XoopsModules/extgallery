@@ -29,6 +29,10 @@ if (\Xmf\Request::hasVar('op', 'POST')) {
     $op = 'default';
 }
 
+if ('default' !== $op) {
+    \XoopsModules\Extgallery\Utility::requireToken('slideshow.php');
+}
+
 switch ($op) {
     case 'galleryview':
 

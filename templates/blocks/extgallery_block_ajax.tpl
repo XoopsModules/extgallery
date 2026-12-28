@@ -15,7 +15,7 @@
                     filmstrip_position: '<{$block.position}>',
                     overlay_position: '<{$block.position}>',
                     easing: '<{$block.easing}>',
-                    theme_path: '<{xoAppUrl browse.php?modules/extgallery/assets/images/galleryview/}>'
+                    theme_path: "<{xoAppUrl 'browse.php?modules/extgallery/assets/images/galleryview/'}>"
                 });
             });
         </script>
@@ -79,7 +79,7 @@
             }
 
             .galleria-thumb-nav-left, .galleria-thumb-nav-right, .galleria-info-link, .galleria-info-close, .galleria-image-nav-left, .galleria-image-nav-right {
-                background: url(<{xoAppUrl modules/extgallery/}>assets/images/galleria/<{$galleria_bgimg}>.png
+                background: url("<{xoAppUrl 'modules/extgallery/'}>"assets/images/galleria/<{$galleria_bgimg}>.png
             }
 
             .content {
@@ -120,13 +120,13 @@
 <{else}>
     <{if $block.ajaxeffect == 'galleryview'}>
         <link rel="stylesheet" type="text/css"
-              href="<{xoAppUrl browse.php?modules/extgallery/assets/js/galleryview/galleryview.css}>">
+              href="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/galleryview/galleryview.css'}>">
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/galleryview/galleryview.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/galleryview/galleryview.js'}>"></script>
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/galleryview/timers.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/galleryview/timers.js'}>"></script>
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/galleryview/easing.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/galleryview/easing.js'}>"></script>
         <script type="text/javascript">
             $(document).ready(function () {
                 $('#gallery').galleryView({
@@ -142,7 +142,7 @@
                     filmstrip_position: '<{$block.position}>',
                     overlay_position: '<{$block.position}>',
                     easing: '<{$block.easing}>',
-                    theme_path: '<{xoAppUrl browse.php?modules/extgallery/assets/images/galleryview/}>'
+                    theme_path: "<{xoAppUrl 'browse.php?modules/extgallery/assets/images/galleryview/'}>"
                 });
             });
         </script>
@@ -184,7 +184,7 @@
     <{/if}>
     <{if $block.ajaxeffect == 'galleria'}>
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/galleria/galleria.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/galleria/galleria.js'}>"></script>
         <style>
             .content {
                 color: #eee;
@@ -212,7 +212,7 @@
     <{/if}>
     <{if $block.ajaxeffect == 'microgallery'}>
         <script type="text/javascript"
-                src="<{xoAppUrl browse.php?modules/extgallery/assets/js/microgallery/jquery.microgallery.js}>"></script>
+                src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/microgallery/jquery.microgallery.js'}>"></script>
         <script type="text/javascript">
             $(function () {
                 $("#mG1").microgallery({
@@ -223,13 +223,13 @@
             });
         </script>
         <link rel="stylesheet" type="text/css"
-              href="<{xoAppUrl browse.php?modules/extgallery/assets/js/microgallery/style.css}>">
+              href="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/microgallery/style.css'}>">
     <{/if}>
 <{/if}>
 
 <{if $block.ajaxeffect == 'galleryview'}>
     <ul id="gallery">
-        <{foreach item=photo from=$block.photos}>
+        <{foreach item=photo from=$block.photos|default:null}>
             <li>
                 <div class="panel-overlay">
                     <h2><{$photo.photo_title}></h2>
@@ -247,7 +247,7 @@
 <{if $block.ajaxeffect == 'galleria'}>
     <div class="content">
         <div id="galleria">
-            <{foreach item=photo from=$block.photos}>
+            <{foreach item=photo from=$block.photos|default:null}>
                 <img src="<{$xoops_url}>/uploads/extgallery/public-photo/medium/<{$photo.photo_name}>"
                      alt="<{$photo.photo_desc}>" title="<{$photo.photo_title}>">
             <{/foreach}>
@@ -255,7 +255,7 @@
     </div>
     <script type="text/javascript">
         // Load the classic theme
-        Galleria.loadTheme('<{xoAppUrl browse.php?modules/extgallery/assets/js/galleria/galleria.classic.min.js}>');
+        Galleria.loadTheme("<{xoAppUrl 'browse.php?modules/extgallery/assets/js/galleria/galleria.classic.min.js'}>" );
         // Initialize Galleria
 
         // Initialize Galleria
@@ -272,7 +272,7 @@
 <{if $block.ajaxeffect == 'microgallery'}>
     <div class="extmicrogalleryblock">
         <div id="mG1" class="microGallery">
-            <{foreach item=photo from=$block.photos}>
+            <{foreach item=photo from=$block.photos|default:null}>
                 <img src="<{$xoops_url}>/uploads/extgallery/public-photo/medium/<{$photo.photo_name}>"
                      alt="<{$photo.photo_desc}>" title="<{$photo.photo_title}>">
             <{/foreach}>

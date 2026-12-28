@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ExtGallery User area
  *
@@ -10,25 +11,9 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
-use XoopsModules\Extgallery;
-
-require_once __DIR__ . '/header.php';
-/** @var Extgallery\PublicPhotoHandler $photoHandler */
-$photoHandler = Extgallery\Helper::getInstance()->getHandler('PublicPhoto');
-
-$result = $photoHandler->postPhotoTraitement('File0');
-
-if (2 == $result) {
-    echo 'ERROR: ' . _MD_EXTGALLERY_NOT_AN_ALBUM;
-} elseif (4 == $result || 5 == $result) {
-    echo 'ERROR: ' . $photoHandler->photoUploader->getError();
-} elseif (0 == $result) {
-    echo "SUCCESS\n";
-} elseif (1 == $result) {
-    echo "SUCCESS\n";
-}
+// The Java upload applet is no longer supported by any browser: see public-upload.php
+http_response_code(410);

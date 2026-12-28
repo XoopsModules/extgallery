@@ -13,21 +13,23 @@ namespace XoopsModules\Extgallery;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
 use XoopsModules\Extgallery;
-
-// defined('XOOPS_ROOT_PATH') || die('Restricted access');
+use XoopsObject;
 
 /**
  * Class Extgallery\Quota
  */
-class Quota extends \XoopsObject
+class Quota extends XoopsObject
 {
-    public $externalKey = [];
+    private $quota_id;
+    private $groupid;
+    private $quota_name;
+    private $quota_value;
+    public  $externalKey = [];
 
     /**
      * Extgallery\Quota constructor.
@@ -35,10 +37,10 @@ class Quota extends \XoopsObject
     public function __construct()
     {
         parent::__construct();
-        $this->initVar('quota_id', XOBJ_DTYPE_INT, null, false);
-        $this->initVar('groupid', XOBJ_DTYPE_INT, 0, false);
-        $this->initVar('quota_name', XOBJ_DTYPE_TXTBOX, 0, false);
-        $this->initVar('quota_value', XOBJ_DTYPE_INT, 0, false);
+        $this->initVar('quota_id', \XOBJ_DTYPE_INT, null, false);
+        $this->initVar('groupid', \XOBJ_DTYPE_INT, 0, false);
+        $this->initVar('quota_name', \XOBJ_DTYPE_TXTBOX, 0, false);
+        $this->initVar('quota_value', \XOBJ_DTYPE_INT, 0, false);
     }
 
     /**

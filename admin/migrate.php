@@ -37,8 +37,10 @@ xoops_cp_header();
 
 $adminObject->displayNavigation(basename(__FILE__));
 
+$token = $GLOBALS['xoopsSecurity']->getTokenHTML();
 echo <<<EOF
 <form method="post" class="form-inline">
+{$token}
 <div class="form-group">
 <input name="show" class="btn btn-default" type="submit" value="Show SQL">
 </div>
@@ -81,6 +83,7 @@ switch ($op) {
         }
         break;
     case 'migrate':
+        Extgallery\Utility::requireToken('migrate.php');
         $migrator->synchronizeSchema();
         $message = 'Database migrated to current schema.';
         break;

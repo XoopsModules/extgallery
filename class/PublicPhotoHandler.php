@@ -13,14 +13,15 @@ namespace XoopsModules\Extgallery;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
+use Criteria;
+use CriteriaCompo;
+use XoopsDatabase;
 use XoopsModules\Extgallery;
-
-// defined('XOOPS_ROOT_PATH') || die('Restricted access');
+use XoopsObject;
 
 //require_once __DIR__ . '/photoHandler.php';
 //require_once __DIR__ . '/publicPerm.php';
@@ -32,9 +33,8 @@ class PublicPhotoHandler extends Extgallery\PhotoHandler
 {
     /**
      * Extgallery\PublicPhotoHandler constructor.
-     * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?XoopsDatabase $db = null)
     {
         parent::__construct($db, 'public');
     }
@@ -42,23 +42,23 @@ class PublicPhotoHandler extends Extgallery\PhotoHandler
     /**
      * @param $photo
      */
-    public function deleteFile(\XoopsObject $photo = null)
+    public function deleteFile(?XoopsObject $photo = null): void
     {
-        if (file_exists(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/thumb/thumb_' . $photo->getVar('photo_name'))) {
-            unlink(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/thumb/thumb_' . $photo->getVar('photo_name'));
+        if (\is_file(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/thumb/thumb_' . $photo->getVar('photo_name'))) {
+            \unlink(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/thumb/thumb_' . $photo->getVar('photo_name'));
         }
 
-        if (file_exists(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/medium/' . $photo->getVar('photo_name'))) {
-            unlink(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/medium/' . $photo->getVar('photo_name'));
+        if (\is_file(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/medium/' . $photo->getVar('photo_name'))) {
+            \unlink(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/medium/' . $photo->getVar('photo_name'));
         }
 
-        if (file_exists(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/large/large_' . $photo->getVar('photo_name'))) {
-            unlink(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/large/large_' . $photo->getVar('photo_name'));
+        if (\is_file(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/large/large_' . $photo->getVar('photo_name'))) {
+            \unlink(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/large/large_' . $photo->getVar('photo_name'));
         }
 
         if ('' != $photo->getVar('photo_orig_name')
-            && file_exists(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/original/' . $photo->getVar('photo_orig_name'))) {
-            unlink(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/original/' . $photo->getVar('photo_orig_name'));
+            && \is_file(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/original/' . $photo->getVar('photo_orig_name'))) {
+            \unlink(XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/original/' . $photo->getVar('photo_orig_name'));
         }
     }
 
@@ -90,10 +90,10 @@ class PublicPhotoHandler extends Extgallery\PhotoHandler
     {
         $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
 
-        $criteria = new \CriteriaCompo();
+        $criteria = new CriteriaCompo();
         $criteria->add($catHandler->getCatRestrictCriteria());
-        $criteria->add(new \Criteria('photo_approved', 1));
-        $criteria->add(new \Criteria('uid', $userId));
+        $criteria->add(new Criteria('photo_approved', 1));
+        $criteria->add(new Criteria('uid', $userId));
         $criteria->setSort($sortby);
         $criteria->setOrder($orderby);
         $criteria->setStart($start);
@@ -112,11 +112,11 @@ class PublicPhotoHandler extends Extgallery\PhotoHandler
     {
         $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
 
-        $criteria = new \CriteriaCompo();
+        $criteria = new CriteriaCompo();
         $criteria->add($catHandler->getCatRestrictCriteria());
-        $criteria->add(new \Criteria('photo_approved', 1));
-        $criteria->add(new \Criteria('uid', $userId));
-        $criteria->add(new \Criteria('photo_date', $photoDate, '>'));
+        $criteria->add(new Criteria('photo_approved', 1));
+        $criteria->add(new Criteria('uid', $userId));
+        $criteria->add(new Criteria('photo_date', $photoDate, '>'));
         $criteria->setSort('photo_date');
         $criteria->setOrder('ASC');
         $criteria->setLimit(1);
@@ -134,11 +134,11 @@ class PublicPhotoHandler extends Extgallery\PhotoHandler
     {
         $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
 
-        $criteria = new \CriteriaCompo();
+        $criteria = new CriteriaCompo();
         $criteria->add($catHandler->getCatRestrictCriteria());
-        $criteria->add(new \Criteria('photo_approved', 1));
-        $criteria->add(new \Criteria('uid', $userId));
-        $criteria->add(new \Criteria('photo_date', $photoDate, '<'));
+        $criteria->add(new Criteria('photo_approved', 1));
+        $criteria->add(new Criteria('uid', $userId));
+        $criteria->add(new Criteria('photo_date', $photoDate, '<'));
         $criteria->setSort('photo_date');
         $criteria->setOrder('DESC');
         $criteria->setLimit(1);
@@ -156,11 +156,11 @@ class PublicPhotoHandler extends Extgallery\PhotoHandler
     {
         $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
 
-        $criteria = new \CriteriaCompo();
+        $criteria = new CriteriaCompo();
         $criteria->add($catHandler->getCatRestrictCriteria());
-        $criteria->add(new \Criteria('photo_approved', 1));
-        $criteria->add(new \Criteria('uid', $userId));
-        $criteria->add(new \Criteria('photo_date', $photoDate, '>='));
+        $criteria->add(new Criteria('photo_approved', 1));
+        $criteria->add(new Criteria('uid', $userId));
+        $criteria->add(new Criteria('photo_date', $photoDate, '>='));
         $criteria->setSort('photo_date');
         $criteria->setOrder('ASC');
 
@@ -176,10 +176,10 @@ class PublicPhotoHandler extends Extgallery\PhotoHandler
     {
         $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
 
-        $criteria = new \CriteriaCompo();
+        $criteria = new CriteriaCompo();
         $criteria->add($catHandler->getCatRestrictCriteria());
-        $criteria->add(new \Criteria('photo_approved', 1));
-        $criteria->add(new \Criteria('uid', $userId));
+        $criteria->add(new Criteria('photo_approved', 1));
+        $criteria->add(new Criteria('uid', $userId));
 
         return $this->getCount($criteria);
     }
@@ -191,16 +191,18 @@ class PublicPhotoHandler extends Extgallery\PhotoHandler
      */
     public function getUserPhotoAlbumId($userId)
     {
-        $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('uid', $userId));
-        $criteria->add(new \Criteria('photo_approved', 1));
+        $ret      = [];
+        $criteria = new CriteriaCompo();
+        $criteria->add(new Criteria('uid', $userId));
+        $criteria->add(new Criteria('photo_approved', 1));
 
         $sql = 'SELECT photo_id FROM ' . $this->db->prefix('extgallery_publicphoto') . ' ' . $criteria->renderWhere() . ' ORDER BY photo_date, photo_id DESC;';
 
         $result = $this->db->query($sql);
-        $ret    = [];
-        while (false !== ($myrow = $this->db->fetchArray($result))) {
-            $ret[] = $myrow['photo_id'];
+        if ($this->db->isResultSet($result)) {
+            while (false !== ($myrow = $this->db->fetchArray($result))) {
+                $ret[] = $myrow['photo_id'];
+            }
         }
 
         return $ret;

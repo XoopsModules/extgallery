@@ -36,15 +36,18 @@ switch ($op) {
 
         switch ($step) {
             case 'enreg':
+                \XoopsModules\Extgallery\Utility::requireToken('watermark-border.php');
 
                 $uploaddir  = XOOPS_ROOT_PATH . '/modules/extgallery/assets/fonts/';
-                $uploadfile = $uploaddir . basename($_FILES['font_file']['name']);
+                $fontName   = preg_replace('/[^a-zA-Z0-9_-]/', '-', pathinfo($_FILES['font_file']['name'] ?? '', PATHINFO_FILENAME));
+                $extension  = mb_strtolower(pathinfo($_FILES['font_file']['name'] ?? '', PATHINFO_EXTENSION));
+                $uploadfile = $uploaddir . $fontName . '.ttf';
+                $head       = is_uploaded_file($_FILES['font_file']['tmp_name'] ?? '') ? file_get_contents($_FILES['font_file']['tmp_name'], false, null, 0, 4) : '';
 
-                if (file_exists($uploadfile)) {
-                    echo 'The font is already present on the server.';
+                // Only a real TrueType font
+                if ('ttf' !== $extension || !in_array($head, ["\x00\x01\x00\x00", 'true'], true) || !move_uploaded_file($_FILES['font_file']['tmp_name'], $uploadfile)) {
+                    redirect_header('watermark-border.php', 3, _AM_EXTGALLERY_UPLOAD_ERROR);
                 }
-
-                move_uploaded_file($_FILES['font_file']['tmp_name'], $uploadfile);
 
                 redirect_header('watermark-border.php', 3, _AM_EXTGALLERY_FONT_ADDED);
 
@@ -73,7 +76,7 @@ switch ($op) {
 
                 $form = new \XoopsThemeForm(_AM_EXTGALLERY_ADD_FONT, 'add_font', 'watermark-border.php?op=uploadfont', 'post', true);
                 $form->setExtra('enctype="multipart/form-data"');
-                $form->addElement(new \XoopsFormFile(_AM_EXTGALLERY_FONT_FILE, 'font_file', get_cfg_var('upload_max_filesize') * 1024 * 1024), false);
+                $form->addElement(new \XoopsFormFile(_AM_EXTGALLERY_FONT_FILE, 'font_file', (int)get_cfg_var('upload_max_filesize') * 1024 * 1024), false);
                 $form->addElement(new \XoopsFormHidden('step', 'enreg'));
                 $form->addElement(new \XoopsFormButton('', 'submit', _SUBMIT, 'submit'));
 
@@ -91,6 +94,7 @@ switch ($op) {
 
         switch ($step) {
             case 'enreg':
+                \XoopsModules\Extgallery\Utility::requireToken('watermark-border.php');
 
                 /** @var \XoopsModuleHandler $moduleHandler */
                 /** @var \XoopsConfigHandler $configHandler */
@@ -99,7 +103,7 @@ switch ($op) {
 
                 // Param for applied to the test photo
                 $testParam                       = [];
-                $testParam['watermark_type']     = $helper->getConfig('watermark_font');
+                $testParam['watermark_type']     = $helper->getConfig('watermark_type');
                 $testParam['watermark_font']     = $helper->getConfig('watermark_font');
                 $testParam['watermark_text']     = $helper->getConfig('watermark_text');
                 $testParam['watermark_position'] = $helper->getConfig('watermark_position');
@@ -496,9 +500,7 @@ switch ($op) {
 
         $imageTest = getImageTest();
 
-        if (isset($imageTest[0])) {
-            $xoopsTpl->assign('imagetest', $imageTest[0]);
-        }
+        $xoopsTpl->assign('imagetest', $imageTest[0] ?? 'blank.gif');
         // Call template file
         $xoopsTpl->display(__DIR__ . '/../templates/admin/extgallery_admin_watermark_border.tpl');
         xoops_cp_footer();

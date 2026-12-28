@@ -13,21 +13,19 @@ namespace XoopsModules\Extgallery;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
+use XoopsGroupFormCheckBox;
 use XoopsModules\Extgallery;
-
-// defined('XOOPS_ROOT_PATH') || die('Restricted access');
 
 //require_once XOOPS_ROOT_PATH . '/class/xoopsform/grouppermform.php';
 
 /**
  * Class Extgallery\GroupFormCheckBox
  */
-class GroupFormCheckBox extends \XoopsGroupFormCheckBox
+class GroupFormCheckBox extends XoopsGroupFormCheckBox
 {
     /**
      * Extgallery\GroupFormCheckBox constructor.
@@ -41,6 +39,9 @@ class GroupFormCheckBox extends \XoopsGroupFormCheckBox
         parent::__construct($caption, $name, $groupId, $values);
     }
 
+    /**
+     * @return string|void
+     */
     public function render()
     {
         $ele_name = $this->getName();
@@ -62,14 +63,14 @@ class GroupFormCheckBox extends \XoopsGroupFormCheckBox
         }
         echo '</tr></table></td><td class="even" valign="top">';
         $option_ids = [];
-        foreach (array_keys($this->_optionTree) as $id) {
+        foreach (\array_keys($this->_optionTree) as $id) {
             if (!empty($id)) {
                 $option_ids[] = '\'' . $ele_name . '[groups][' . $this->_groupId . '][' . $id . ']' . '\'';
             }
         }
         $checkallbtn_id = $ele_name . '[checkallbtn][' . $this->_groupId . ']';
-        $option_ids_str = implode(', ', $option_ids);
-        echo _ALL . ' <input id="' . $checkallbtn_id . '" type="checkbox" value="" onclick="var optionids = new Array(' . $option_ids_str . "); xoopsCheckAllElements(optionids, '" . $checkallbtn_id . '\');">';
+        $option_ids_str = \implode(', ', $option_ids);
+        echo \_ALL . ' <input id="' . $checkallbtn_id . '" type="checkbox" value="" onclick="var optionids = new Array(' . $option_ids_str . "); xoopsCheckAllElements(optionids, '" . $checkallbtn_id . '\');">';
         echo '</td></tr></table>';
     }
 }

@@ -2,7 +2,6 @@
 
 namespace XoopsModules\Extgallery;
 
-/***************************************************************/
 /* PhpCaptcha - A visual and audio CAPTCHA generation library
 
    Software License Agreement (BSD License)
@@ -34,12 +33,11 @@ namespace XoopsModules\Extgallery;
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
    Last Updated:  18th April 2006                               */
-/***************************************************************/
 
 /************************ Documentation ************************/
 /*
 
-Documentation is available at http://www.ejeliot.com/pages/2
+Documentation is available at https://www.ejeliot.com/pages/2
 
 */
 

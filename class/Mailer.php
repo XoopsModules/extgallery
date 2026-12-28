@@ -13,14 +13,12 @@ namespace XoopsModules\Extgallery;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
 use XoopsModules\Extgallery;
-
-// defined('XOOPS_ROOT_PATH') || die('Restricted access');
+use XoopsMultiMailer;
 
 require_once XOOPS_ROOT_PATH . '/class/mail/xoopsmultimailer.php';
 
@@ -32,7 +30,6 @@ class Mailer
     public $mailer;
     public $type;
     public $tags = [];
-
     public $ecardId;
     public $subject;
     public $toEmail;
@@ -48,11 +45,11 @@ class Mailer
      */
     public function __construct($type)
     {
-        $this->mailer = new \XoopsMultiMailer();
+        $this->mailer = new XoopsMultiMailer();
         $this->type   = $type;
     }
 
-    public function imageIncluded()
+    public function imageIncluded(): void
     {
         if ('' === $this->photo->getVar('photo_serveur')) {
             $photoPath = XOOPS_ROOT_PATH . '/uploads/extgallery/public-photo/medium/' . $this->photo->getVar('photo_name');
@@ -65,7 +62,7 @@ class Mailer
         $this->mailer->addEmbeddedImage(XOOPS_ROOT_PATH . '/modules/extgallery/assets/images/stamp.gif', 'stamp');
     }
 
-    public function imageLinked()
+    public function imageLinked(): void
     {
         if ('' == $this->photo->getVar('photo_serveur')) {
             $photoUrl = XOOPS_URL . '/uploads/extgallery/public-photo/medium/' . $this->photo->getVar('photo_name');
@@ -76,7 +73,7 @@ class Mailer
         $this->tags['STAMP_SRC'] = XOOPS_URL . '/modules/extgallery/assets/images/stamp.gif';
     }
 
-    public function send()
+    public function send(): void
     {
         $this->assignTags();
         if ('included' === $this->type) {
@@ -94,13 +91,12 @@ class Mailer
         //$this->mailer->AddReplyTo($this->fromEmail, $this->fromName);
         try {
             $this->mailer->send();
-        }
-        catch (\phpmailerException $e) {
-            echo 'Caught exception: ', $e->getMessage(), "\n", '<br>';
+        } catch (\Throwable $e) {
+            \trigger_error('extgallery: the e-card was not sent: ' . $e->getMessage(), E_USER_WARNING);
         }
     }
 
-    public function assignTags()
+    public function assignTags(): void
     {
         $this->tags['ECARD_LINK']  = XOOPS_URL . '/modules/extgallery/public-viewecard.php?id=' . $this->ecardId;
         $this->tags['EXP_EMAIL']   = $this->fromEmail;
@@ -122,16 +118,16 @@ class Mailer
     {
         global $xoopsConfig;
 
-        if (file_exists(XOOPS_ROOT_PATH . '/modules/extgallery/language/' . $xoopsConfig['language'] . '/mail_template/' . $name)) {
+        if (\file_exists(XOOPS_ROOT_PATH . '/modules/extgallery/language/' . $xoopsConfig['language'] . '/mail_template/' . $name)) {
             $path = XOOPS_ROOT_PATH . '/modules/extgallery/language/' . $xoopsConfig['language'] . '/mail_template/' . $name;
         } else {
             $path = XOOPS_ROOT_PATH . '/modules/extgallery/language/english/mail_template/' . $name;
         }
-        $fd   = @fopen($path, 'rb');
-        $body = fread($fd, filesize($path));
+        $fd   = @\fopen($path, 'rb');
+        $body = \fread($fd, \filesize($path));
         // replace tags with actual values
         foreach ($this->tags as $k => $v) {
-            $body = str_replace('{' . $k . '}', $v, $body);
+            $body = \str_replace('{' . $k . '}', $v, $body);
         }
 
         return $body;
@@ -140,7 +136,7 @@ class Mailer
     /**
      * @param $ecardId
      */
-    public function setEcardId($ecardId)
+    public function setEcardId($ecardId): void
     {
         $this->ecardId = $ecardId;
     }
@@ -148,7 +144,7 @@ class Mailer
     /**
      * @param $subject
      */
-    public function setSubject($subject)
+    public function setSubject($subject): void
     {
         $this->subject = $subject;
     }
@@ -156,7 +152,7 @@ class Mailer
     /**
      * @param $email
      */
-    public function setToEmail($email)
+    public function setToEmail($email): void
     {
         $this->toEmail = $email;
     }
@@ -164,7 +160,7 @@ class Mailer
     /**
      * @param $name
      */
-    public function setToName($name)
+    public function setToName($name): void
     {
         $this->toName = $name;
     }
@@ -172,7 +168,7 @@ class Mailer
     /**
      * @param $email
      */
-    public function setFromEmail($email)
+    public function setFromEmail($email): void
     {
         $this->fromEmail = $email;
     }
@@ -180,7 +176,7 @@ class Mailer
     /**
      * @param $name
      */
-    public function setFromName($name)
+    public function setFromName($name): void
     {
         $this->fromName = $name;
     }
@@ -188,7 +184,7 @@ class Mailer
     /**
      * @param $greetings
      */
-    public function setGreetings($greetings)
+    public function setGreetings($greetings): void
     {
         $this->greetings = $greetings;
     }
@@ -196,7 +192,7 @@ class Mailer
     /**
      * @param $description
      */
-    public function setDescription($description)
+    public function setDescription($description): void
     {
         $this->description = $description;
     }
@@ -204,7 +200,7 @@ class Mailer
     /**
      * @param $photo
      */
-    public function setPhoto($photo)
+    public function setPhoto($photo): void
     {
         $this->photo = $photo;
     }

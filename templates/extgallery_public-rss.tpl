@@ -6,13 +6,13 @@
         <{$channel_link}></link>
         <description><{$channel_desc}></description>
         <lastBuildDate><{$channel_lastbuild}></lastBuildDate>
-        <docs>http://backend.userland.com/rss/</docs>
+        <docs>https://backend.userland.com/rss/</docs>
         <generator><{$channel_generator}></generator>
         <category><{$channel_category}></category>
         <managingEditor><{$channel_editor}></managingEditor>
         <webMaster><{$channel_webmaster}></webMaster>
         <language><{$channel_language}></language>
-        <{if $image_url != ""}>
+        <{if $image_url|default:'' != ''}>
             <image>
                 <title><{$channel_title}></title>
                 <url><{$image_url}></url>
@@ -25,7 +25,7 @@
         <{section name=photo loop=$photos}>
             <item>
                 <title><{$photos[photo].photo_title}></title>
-                <link><{xoAppUrl modules/extgallery/}>public-photo.php?photoId=<{$photos[photo].photo_id}>
+                <link><{xoAppUrl 'modules/extgallery/'}>public-photo.php?photoId=<{$photos[photo].photo_id}>
                 #photoNav</link>
                 <description><{$photos[photo].photo_desc}>
                     <![CDATA[<br><img

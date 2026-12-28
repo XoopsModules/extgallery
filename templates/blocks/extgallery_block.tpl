@@ -3,11 +3,11 @@
         <script type="text/javascript">
         $(function() {
         $('#gallery a').lightBox({
-        imageLoading:'<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-ico-loading.gif}>',
-        imageBtnClose:'<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-btn-close.gif}>',
-        imageBtnNext:'<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-btn-next.gif}>',
-        imageBtnPrev:'<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-btn-prev.gif}>',
-        imageBlank:'<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-blank.gif}>'
+        imageLoading:"<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-ico-loading.gif'}>" ,
+        imageBtnClose:"<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-btn-close.gif'}>" ,
+        imageBtnNext:"<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-btn-next.gif'}>" ,
+        imageBtnPrev:"<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-btn-prev.gif'}>" ,
+        imageBlank:"<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-blank.gif'}>"
         });
         });
         </script>
@@ -42,7 +42,7 @@
     <{if $block.ajaxeffect == 'fancybox'}>
         <script type="text/javascript">
             $(document).ready(function() {
-            <{if $block.fancyboxshow == group}>
+            <{if $block.fancyboxshow == 'group'}>
                 $("a[rel=example_group]").fancybox({
             <{else}>
                 $("a.example").fancybox({
@@ -73,25 +73,25 @@
     <{/if}>
 <{else}>
     <{if $block.ajaxeffect == 'lightbox'}>
-        <script type="text/javascript" src="<{xoAppUrl browse.php?Frameworks/jquery/plugins/jquery.lightbox.js}>"></script>
-        <link rel="stylesheet" type="text/css" href="<{xoAppUrl browse.php?modules/system/css/lightbox.css}>">
+        <script type="text/javascript" src="<{xoAppUrl 'browse.php?Frameworks/jquery/plugins/jquery.lightbox.js'}>"></script>
+        <link rel="stylesheet" type="text/css" href="<{xoAppUrl 'browse.php?modules/system/css/lightbox.css'}>">
         <script type="text/javascript">
             $(function() {
             $('#gallery a').lightBox({
-                imageLoading:'<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-ico-loading.gif}>',
-                imageBtnClose:'<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-btn-close.gif}>',
-                imageBtnNext:'<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-btn-next.gif}>',
-                imageBtnPrev:'<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-btn-prev.gif}>',
-                imageBlank:'<{xoAppUrl modules/extgallery/assets/images/lightbox/lightbox-blank.gif}>'
+                imageLoading:"<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-ico-loading.gif'}>" ,
+                imageBtnClose:"<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-btn-close.gif'}>" ,
+                imageBtnNext:"<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-btn-next.gif'}>" ,
+                imageBtnPrev:"<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-btn-prev.gif'}>" ,
+                imageBlank:"<{xoAppUrl 'modules/extgallery/assets/images/lightbox/lightbox-blank.gif'}>"
                 });
             });
         </script>
     <{/if}>
     <{if $block.ajaxeffect == 'TosRUs'}>
-        <script type="text/javascript" src="<{xoAppUrl browse.php?modules/extgallery/assets/js/TosRUs/src/js/jquery.tosrus.js}>"></script>
-        <link rel="stylesheet" type="text/css" href="<{xoAppUrl modules/extgallery/assets/js/TosRUs/src/css/jquery.tosrus.css}>">
-        <script type="text/javascript" src="<{xoAppUrl browse.php?modules/extgallery/assets/js/TosRUs/lib/jquery.hammer.min.js}>"></script>
-        <script type="text/javascript" src="<{xoAppUrl browse.php?modules/extgallery/assets/js/TosRUs/lib/FlameViewportScale.js}>"></script>
+        <script type="text/javascript" src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/TosRUs/src/js/jquery.tosrus.js'}>"></script>
+        <link rel="stylesheet" type="text/css" href="<{xoAppUrl 'modules/extgallery/assets/js/TosRUs/src/css/jquery.tosrus.css'}>">
+        <script type="text/javascript" src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/TosRUs/lib/jquery.hammer.min.js'}>"></script>
+        <script type="text/javascript" src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/TosRUs/lib/FlameViewportScale.js'}>"></script>
         <script type="text/javascript">
             $(document).ready(function() {
                 $('a.TosRUs-gallery').TosRUs({
@@ -101,15 +101,15 @@
         </script>
     <{/if}>
     <{if $block.ajaxeffect == 'tooltip'}>
-        <script type="text/javascript" src="<{xoAppUrl browse.php?modules/extgallery/assets/js/tooltip/image.tooltip.js}>"></script>
-        <link rel="stylesheet" type="text/css" href="<{xoAppUrl browse.php?modules/extgallery/assets/js/tooltip/image.tooltip.css}>">
+        <script type="text/javascript" src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/tooltip/image.tooltip.js'}>"></script>
+        <link rel="stylesheet" type="text/css" href="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/tooltip/image.tooltip.css'}>">
         <style>
             #screenshot img {max-width: <{$block.tooltipw}>px; border: <{$block.tooltipbw}>px solid <{$block.tooltipbbg}> !important;}
         </style>
     <{/if}>
     <{if $block.ajaxeffect == 'overlay'}>
-        <script type="text/javascript" src="<{xoAppUrl browse.php?modules/extgallery/assets/js/overlay/overlay.jquery.tools.min.js}>"></script>
-        <link rel="stylesheet" type="text/css" href="<{xoAppUrl browse.php?modules/extgallery/assets/js/overlay/overlay.css}>" media="screen">
+        <script type="text/javascript" src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/overlay/overlay.jquery.tools.min.js'}>"></script>
+        <link rel="stylesheet" type="text/css" href="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/overlay/overlay.css'}>" media="screen">
         <style>
             .apple_overlay {
                 background-color: <{$block.overlyabg}>;
@@ -123,12 +123,12 @@
         </style>
     <{/if}>
     <{if $block.ajaxeffect == 'fancybox'}>
-        <script type="text/javascript" src="<{xoAppUrl browse.php?modules/extgallery/assets/js/fancybox/mousewheel.js}>"></script>
-        <script type="text/javascript" src="<{xoAppUrl browse.php?modules/extgallery/assets/js/fancybox/fancybox.pack.js}>"></script>
-        <link rel="stylesheet" type="text/css" href="<{xoAppUrl browse.php?modules/extgallery/assets/js/fancybox/fancybox.css}>">
+        <script type="text/javascript" src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/fancybox/mousewheel.js'}>"></script>
+        <script type="text/javascript" src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/fancybox/fancybox.pack.js'}>"></script>
+        <link rel="stylesheet" type="text/css" href="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/fancybox/fancybox.css'}>">
         <script type="text/javascript">
             $(document).ready(function() {
-            <{if $block.fancyboxshow == group}>
+            <{if $block.fancyboxshow == 'group'}>
                 $("a[rel=example_group]").fancybox({
             <{else}>
                 $("a.example").fancybox({
@@ -146,12 +146,12 @@
         </script>
     <{/if}>
     <{if $block.ajaxeffect == 'prettyphoto'}>
-        <script type="text/javascript" src="<{xoAppUrl browse.php?modules/extgallery/assets/js/prettyphoto/jquery.prettyPhoto.js}>"></script>
-        <link rel="stylesheet" type="text/css" href="<{xoAppUrl browse.php?modules/extgallery/assets/js/prettyphoto/prettyPhoto.css}>">
+        <script type="text/javascript" src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/prettyphoto/jquery.prettyPhoto.js'}>"></script>
+        <link rel="stylesheet" type="text/css" href="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/prettyphoto/prettyPhoto.css'}>">
     <{/if}>
     <{if $block.ajaxeffect == 'jcarousel'}>
-        <script type="text/javascript" src="<{xoAppUrl browse.php?modules/extgallery/assets/js/jcarousel/jquery.jcarousel.min.js}>"></script>
-        <link rel="stylesheet" type="text/css" href="<{xoAppUrl browse.php?modules/extgallery/assets/js/jcarousel/skin.css}>">
+        <script type="text/javascript" src="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/jcarousel/jquery.jcarousel.min.js'}>"></script>
+        <link rel="stylesheet" type="text/css" href="<{xoAppUrl 'browse.php?modules/extgallery/assets/js/jcarousel/skin.css'}>">
         <script type="text/javascript">
             jQuery(document).ready(function() {
                 jQuery('#mycarousel').jcarousel(<{if $block.direction == 1}>{vertical: true, scroll: 2}<{/if}>);
@@ -181,7 +181,7 @@
              <ul id="mycarousel" class="jcarousel-skin-tango">
         <!-- End jcarousel show -->
         <{/if}>
-        <{foreach item=photo from=$block.photos}>
+        <{foreach item=photo from=$block.photos|default:null}>
             <{if $block.ajaxeffect != 'jcarousel'}>
                 <td style="text-align:center; vertical-align:middle;">
             <{/if}>
@@ -230,7 +230,7 @@
                 <{/if}>
                 <{if $block.ajaxeffect == 'fancybox'}>
                 <!-- Start Fansybox -->
-                    <a <{if $block.fancyboxshow == group }>rel="example_group"<{else}>class="example"<{/if}> href="<{$xoops_url}>/uploads/extgallery/public-photo/medium/<{$photo.photo_name}>" title="<{$photo.photo_title}>"><img class="last" alt="<{$photo.photo_title}>" src="<{$xoops_url}>/uploads/extgallery/public-photo/thumb/thumb_<{$photo.photo_name}>"></a>
+                    <a <{if $block.fancyboxshow == 'group' }>rel="example_group"<{else}>class="example"<{/if}> href="<{$xoops_url}>/uploads/extgallery/public-photo/medium/<{$photo.photo_name}>" title="<{$photo.photo_title}>"><img class="last" alt="<{$photo.photo_title}>" src="<{$xoops_url}>/uploads/extgallery/public-photo/thumb/thumb_<{$photo.photo_name}>"></a>
                 <!-- End Fansybox -->
                 <{/if}>
                 <{if $block.ajaxeffect == 'prettyphoto'}>
@@ -268,7 +268,7 @@
         <ul id="mycarousel" class="jcarousel-skin-tango">
    <!-- End jcarousel show -->
     <{/if}>
-    <{foreach item=photo from=$block.photos}>
+    <{foreach item=photo from=$block.photos|default:null}>
         <{if $block.ajaxeffect != 'jcarousel'}>
         <tr>
             <td style="text-align:center; vertical-align:middle;">
@@ -312,7 +312,7 @@
                 <{/if}>
                 <{if $block.ajaxeffect == 'fancybox'}>
                 <!-- Start Fansybox -->
-                    <a <{if $block.fancyboxshow == group }>rel="example_group"<{else}>class="example"<{/if}> href="<{$xoops_url}>/uploads/extgallery/public-photo/medium/<{$photo.photo_name}>" title="<{$photo.photo_title}>"><img class="last" alt="<{$photo.photo_title}>" src="<{$xoops_url}>/uploads/extgallery/public-photo/thumb/thumb_<{$photo.photo_name}>"></a>
+                    <a <{if $block.fancyboxshow == 'group' }>rel="example_group"<{else}>class="example"<{/if}> href="<{$xoops_url}>/uploads/extgallery/public-photo/medium/<{$photo.photo_name}>" title="<{$photo.photo_title}>"><img class="last" alt="<{$photo.photo_title}>" src="<{$xoops_url}>/uploads/extgallery/public-photo/thumb/thumb_<{$photo.photo_name}>"></a>
                 <!-- End Fansybox -->
                 <{/if}>
                 <{if $block.ajaxeffect == 'prettyphoto'}>
@@ -399,7 +399,7 @@
                 <!-- End Overlay -->
                 <!-- Start Fansybox -->
                 <{if $block.ajaxeffect == 'fancybox'}>
-                    <a <{if $block.fancyboxshow == group }>rel="example_group"<{else}>class="example"<{/if}> href="<{$xoops_url}>/uploads/extgallery/public-photo/medium/<{$block.photos[photo].photo_name}>" title="<{$block.photos[photo].photo_title}>"><img class="last" alt="<{$block.photos[photo].photo_title}>" src="<{$xoops_url}>/uploads/extgallery/public-photo/thumb/thumb_<{$block.photos[photo].photo_name}>"></a>
+                    <a <{if $block.fancyboxshow == 'group' }>rel="example_group"<{else}>class="example"<{/if}> href="<{$xoops_url}>/uploads/extgallery/public-photo/medium/<{$block.photos[photo].photo_name}>" title="<{$block.photos[photo].photo_title}>"><img class="last" alt="<{$block.photos[photo].photo_title}>" src="<{$xoops_url}>/uploads/extgallery/public-photo/thumb/thumb_<{$block.photos[photo].photo_name}>"></a>
                 <{/if}>
                 <!-- End Fansybox -->
                 <!-- Start prettyPhoto show -->

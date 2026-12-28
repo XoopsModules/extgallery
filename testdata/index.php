@@ -19,7 +19,25 @@ use XoopsModules\Extgallery\Common;
 
 require dirname(dirname(dirname(__DIR__))) . '/mainfile.php';
 include dirname(__DIR__) . '/preloads/autoloader.php';
+
+// Only for administrators of the module, and only after a confirmation
+$moduleDirName = basename(dirname(__DIR__));
+$module        = xoops_getHandler('module')->getByDirname($moduleDirName);
+if (!is_object($module) || !($GLOBALS['xoopsUser'] instanceof \XoopsUser) || !$GLOBALS['xoopsUser']->isAdmin($module->getVar('mid'))) {
+    redirect_header(XOOPS_URL . '/index.php', 3, _NOPERM);
+}
+
 $op = \Xmf\Request::getCmd('op', '');
+if (in_array($op, ['load', 'save'], true) && !\Xmf\Request::hasVar('ok', 'POST')) {
+    require_once XOOPS_ROOT_PATH . '/header.php';
+    Extgallery\Helper::getInstance()->loadLanguage('common');
+    xoops_confirm(['op' => $op, 'ok' => 1], 'index.php', constant('CO_EXTGALLERY_' . ('load' === $op ? 'ADD' : 'SAVE') . '_SAMPLEDATA'), _SUBMIT);
+    require_once XOOPS_ROOT_PATH . '/footer.php';
+    exit;
+}
+if ('' !== $op) {
+    Extgallery\Utility::requireToken('../admin/index.php');
+}
 
 switch ($op) {
     case 'load':
@@ -34,7 +52,8 @@ switch ($op) {
 
 function loadSampleData()
 {
-    $moduleDirName = basename(dirname(__DIR__));
+    $moduleDirName      = basename(dirname(__DIR__));
+    $moduleDirNameUpper = mb_strtoupper($moduleDirName);
     $helper        = Extgallery\Helper::getInstance();
     $utility       = new Extgallery\Utility();
     $configurator  = new Common\Configurator();

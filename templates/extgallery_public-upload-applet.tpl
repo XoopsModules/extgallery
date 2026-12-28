@@ -1,7 +1,7 @@
 <div class="txtcenter">
 
     <form name="uploadForm" id="uploadForm">
-        <{securityToken}><{*//mb*}>
+        <{securityToken}>
         <{$categorySelect}>
         <input type="hidden" name="step" value="enreg">
         <input type="hidden" name="photo_title" value="">
@@ -28,7 +28,7 @@
     </comment>
 
     <script language="JavaScript" type="text/javascript"><!--
-        if (_ie === true) document.writeln('<object classid="clsid:8AD9C840-044E-11D1-B3E9-00805F499D93" WIDTH = "0" HEIGHT = "0" NAME = "JUploadApplet"  codebase="http://java.sun.com/update/1.5.0/jinstall-1_5-windows-i586.cab#Version=5,0,0,3"><noembed><xmp>');
+        if (_ie === true) document.writeln('<object classid="clsid:8AD9C840-044E-11D1-B3E9-00805F499D93" WIDTH = "0" HEIGHT = "0" NAME = "JUploadApplet"  codebase="https://java.sun.com/update/1.5.0/jinstall-1_5-windows-i586.cab#Version=5,0,0,3"><noembed style="white-space: pre;">');
         else if (_ns === true && _ns6 === false) document.writeln('<embed ' +
                 'type="application/x-java-applet;version=1.5" \
                     CODEBASE = "<{$xoops_url}>/modules/extgallery/include/applet" \
@@ -40,10 +40,10 @@
             type ="application/x-java-applet;version=1.6" \
             scriptable ="false" ' +
                 'scriptable=false ' +
-                'pluginspage="http://java.sun.com/products/plugin/index.html#download"><noembed><xmp>');
+                'pluginspage="https://java.sun.com/products/plugin/index.html#download"><noembed><xmp>');
         //--></script>
     <object classid="clsid:8AD9C840-044E-11D1-B3E9-00805F499D93"
-            codebase="http://java.sun.com/products/plugin/autodl/jinstall-1_4-windows-i586.cab#Version=1,4,0,0">
+            codebase="https://java.sun.com/products/plugin/autodl/jinstall-1_4-windows-i586.cab#Version=1,4,0,0">
         <param name="CODEBASE" value="<{$xoops_url}>/modules/extgallery/include/applet">
         <param name="ARCHIVE" value="<{$xoops_url}>/modules/extgallery/include/applet/wjhk.jupload.jar">
         <param name="CODE" value="wjhk.jupload2.EmptyApplet">
@@ -91,7 +91,7 @@
 
     <object
             width="640" height="600" classid="clsid:8AD9C840-044E-11D1-B3E9-00805F499D93"
-            codebase="http://java.sun.com/products/plugin/autodl/jinstall-1_4-windows-i586.cab#Version=1,4,0,0">
+            codebase="https://java.sun.com/products/plugin/autodl/jinstall-1_4-windows-i586.cab#Version=1,4,0,0">
         <param name="postURL" value="<{$xoops_url}>/modules/extgallery/public-post-applet.php">
         <param name="uploadPolicy" value="PictureUploadPolicy">
         <param name="maxChunkSize" value="<{$maxphotosize}>">

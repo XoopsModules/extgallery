@@ -13,14 +13,14 @@ namespace XoopsModules\Extgallery;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
+use Criteria;
+use function md5;
+use XoopsDatabase;
 use XoopsModules\Extgallery;
-
-// defined('XOOPS_ROOT_PATH') || die('Restricted access');
 
 /**
  * Class Extgallery\PublicEcardHandler
@@ -29,11 +29,10 @@ class PublicEcardHandler extends Extgallery\PersistableObjectHandler
 {
     /**
      * Extgallery\PublicEcardHandler constructor.
-     * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?XoopsDatabase $db = null)
     {
-        parent::__construct($db, 'extgallery_publicecard', Extgallery\PublicEcard::class, 'ecard_id');
+        parent::__construct($db, 'extgallery_publicecard', 'PublicEcard', 'ecard_id');
     }
 
     /**
@@ -45,10 +44,10 @@ class PublicEcardHandler extends Extgallery\PersistableObjectHandler
     {
         $ecard = $this->create();
         $ecard->setVars($data);
-        $ecard->setVar('ecard_date', time());
-        $uid = is_a($GLOBALS['xoopsUser'], 'XoopsUser') ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
+        $ecard->setVar('ecard_date', \time());
+        $uid = \is_a($GLOBALS['xoopsUser'], 'XoopsUser') ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
         $ecard->setVar('uid', $uid);
-        $ecard->setVar('ecard_cardid', md5(uniqid(mt_rand(), true)));
+        $ecard->setVar('ecard_cardid', \bin2hex(\random_bytes(16)));
 
         if (!$this->insert($ecard, true)) {
             return false;
@@ -61,7 +60,7 @@ class PublicEcardHandler extends Extgallery\PersistableObjectHandler
     /**
      * @param $ecard
      */
-    public function send(&$ecard)
+    public function send($ecard): void
     {
         /** @var Extgallery\PublicPhotoHandler $photoHandler */
         $photoHandler = Extgallery\Helper::getInstance()->getHandler('PublicPhoto');
@@ -70,7 +69,7 @@ class PublicEcardHandler extends Extgallery\PersistableObjectHandler
         $mailer = new Extgallery\Mailer('included');
 
         $mailer->setEcardId($ecard->getVar('ecard_cardid', 'p'));
-        $mailer->setSubject(sprintf(_MD_EXTGALLERY_ECARD_TITLE, $ecard->getVar('ecard_fromname', 'p')));
+        $mailer->setSubject(\sprintf(\_MD_EXTGALLERY_ECARD_TITLE, $ecard->getVar('ecard_fromname', 'p')));
         $mailer->setToEmail($ecard->getVar('ecard_toemail', 'p'));
         $mailer->setToName($ecard->getVar('ecard_toname', 'p'));
         $mailer->setFromEmail($ecard->getVar('ecard_fromemail', 'p'));
@@ -88,9 +87,9 @@ class PublicEcardHandler extends Extgallery\PersistableObjectHandler
      */
     public function getEcard($ecardId)
     {
-        $criteria = new \Criteria('ecard_cardid', $ecardId);
+        $criteria = new Criteria('ecard_cardid', $ecardId);
         $ecard    = $this->getObjects($criteria);
-        if (1 != count($ecard)) {
+        if (1 != \count($ecard)) {
             return false;
         }
 

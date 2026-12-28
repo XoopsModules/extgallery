@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ExtGallery User area
  *
@@ -10,23 +11,23 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
+use Xmf\Request;
 use XoopsModules\Extgallery;
 
 require_once __DIR__ . '/header.php';
-//require_once XOOPS_ROOT_PATH . '/modules/extgallery/class/publicPerm.php';
+
 require_once XOOPS_ROOT_PATH . '/class/xoopsformloader.php';
 
-if (\Xmf\Request::hasVar('id', 'GET')) {
-    $photoId = \Xmf\Request::getInt('id', 0, 'GET');
+if (Request::hasVar('id', 'GET')) {
+    $photoId = Request::getInt('id', 0, 'GET');
 } else {
-    $photoId = \Xmf\Request::getInt('photo_id', 0, 'POST');
+    $photoId = Request::getInt('photo_id', 0, 'POST');
 }
-if (\Xmf\Request::hasVar('step', 'POST')) {
+if (Request::hasVar('step', 'POST')) {
     $step = $_POST['step'];
 } else {
     $step = 'default';
@@ -37,12 +38,17 @@ $photo        = $photoHandler->getPhoto($photoId);
 
 $permHandler = Extgallery\PublicPermHandler::getInstance();
 
-if (!$permHandler->isAllowed($GLOBALS['xoopsUser'], 'public_ecard', $photo->getVar('cat_id'))) {
+if (!$photo
+    || !$permHandler->isAllowed($GLOBALS['xoopsUser'], 'public_access', $photo->getVar('cat_id'))
+    || !$permHandler->isAllowed($GLOBALS['xoopsUser'], 'public_ecard', $photo->getVar('cat_id'))) {
     redirect_header('index.php', 3, _MD_EXTGALLERY_NOPERM);
 }
 /** @var xos_opal_Theme $xoTheme */
 switch ($step) {
     case 'send':
+        if (!$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('public-photo.php?photoId=' . $photoId, 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+        }
 
         //        require_once XOOPS_ROOT_PATH . '/modules/extgallery/class/php-captcha.inc.php';
 
@@ -57,13 +63,7 @@ switch ($step) {
         /** @var Extgallery\PublicPhotoHandler $photoHandler */
         $photoHandler = Extgallery\Helper::getInstance()->getHandler('PublicPhoto');
 
-        if (\Xmf\Request::hasVar('HTTP_X_FORWARDED_FOR', 'SERVER')) {
-            $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-        } elseif (\Xmf\Request::hasVar('HTTP_CLIENT_IP', 'SERVER')) {
-            $ip = $_SERVER['HTTP_CLIENT_IP'];
-        } else {
-            $ip = $_SERVER['REMOTE_ADDR'];
-        }
+        $ip = mb_substr(Request::getString('REMOTE_ADDR', '', 'SERVER'), 0, 15); // length of the column
 
         $data = [
             'ecard_fromname'  => $_POST['ecard_fromname'],
@@ -113,6 +113,10 @@ switch ($step) {
         $form->addElement(new \XoopsFormHidden('photo_id', $photoId));
         $form->addElement(new \XoopsFormHidden('step', 'send'));
         $form->assign($xoopsTpl);
+        // every template prints the field photo_id, also those of older themes, so the token goes with it
+        $card = $xoopsTpl->getTemplateVars('send_ecard');
+        $card['elements']['photo_id']['body'] .= $GLOBALS['xoopsSecurity']->getTokenHTML();
+        $xoopsTpl->assign('send_ecard', $card);
 
         $xoopsTpl->assign('photo', $photoUrl);
         $xoopsTpl->assign('xoops_pagetitle', 'Send ' . $photo->getVar('photo_desc') . ' to eCard');

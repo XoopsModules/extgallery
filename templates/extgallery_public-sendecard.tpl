@@ -1,6 +1,5 @@
 <div class="extgallery">
-    <form id="<{$send_ecard.name}>" action="<{$send_ecard.action}>"
-          method="<{$send_ecard.method}>" <{$send_ecard.extra}>>
+    <form id="<{$send_ecard.name}>" action="<{$send_ecard.action}>" method="<{$send_ecard.method}>" <{$send_ecard.extra}>
         <table class="outer">
             <tr>
                 <th colspan="3"><{$send_ecard.title}></th>
@@ -45,7 +44,7 @@
                     <td class="head bold" colspan="3"><{$send_ecard.elements.captcha.caption}></td>
                 </tr>
                 <tr>
-                    <td class="odd"><img src="<{xoAppUrl modules/extgallery/}>assets/images/captcha.php" alt="captcha">
+                    <td class="odd"><img src="<{xoAppUrl 'modules/extgallery/'}>assets/images/captcha.php" alt="captcha">
                     </td>
                     <td class="odd" colspan="2"><{$send_ecard.elements.captcha.body}></td>
                 </tr>

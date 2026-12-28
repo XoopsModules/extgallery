@@ -1,9 +1,9 @@
 <div class="extgallery">
-    <a title="<{$extgalleryName}>" href="<{xoAppUrl modules/extgallery/}>"><{$extgalleryName}></a>
-    <{foreach item=node from=$catPath name=breadcrumb}>
+    <a title="<{$extgalleryName}>" href="<{xoAppUrl 'modules/extgallery/'}>"><{$extgalleryName}></a>
+    <{foreach item=node from=$catPath|default:null name=breadcrumb}>
     <img src="assets/images/breadcrumb-link.gif" alt="BreadCrumb">
     <a title="<{$node.cat_name}>"
-       href="<{xoAppUrl modules/extgallery/}>public-categories.php?id=<{$node.cat_id}>"><{$node.cat_name}></a>
+       href="<{xoAppUrl 'modules/extgallery/'}>public-categories.php?id=<{$node.cat_id}>"><{$node.cat_name}></a>
     <{/foreach}>
     <img src="assets/images/breadcrumb-link.gif" alt="BreadCrumb"> <{$cat.cat_name}>
 
@@ -13,7 +13,7 @@
             <th class="txtcenter"><{$lang.nbAlbums}></th>
             <th class="txtcenter"><{$lang.nbPhotos}></th>
         </tr>
-        <{foreach item=child from=$catChild}>
+        <{foreach item=child from=$catChild|default:null}>
         <tr class="<{cycle values="even,odd"}>">
             <{if $child.cat_nb_album == 0}>
             <td colspan="2">
@@ -28,13 +28,13 @@
                         <div class="catThumb">
                             <{if $child.cat_isalbum}>
                                 <a title="<{$child.cat_name}>"
-                                   href="<{xoAppUrl modules/extgallery/}>public-<{$display_type}>.php?id=<{$child.cat_id}>"><img
+                                   href="<{xoAppUrl 'modules/extgallery/'}>public-<{$display_type}>.php?id=<{$child.cat_id}>"><img
                                             src="<{$child.cat_imgurl}>"
                                             alt="<{$child.cat_name}>" title=""
                                             width="100"></a>
                             <{else}>
                                 <a title="<{$child.cat_name}>"
-                                   href="<{xoAppUrl modules/extgallery/}>public-categories.php?id=<{$child.cat_id}>"><img
+                                   href="<{xoAppUrl 'modules/extgallery/'}>public-categories.php?id=<{$child.cat_id}>"><img
                                             src="<{$child.cat_imgurl}>"
                                             alt="<{$child.cat_name}>" title=""
                                             width="100"></a>
@@ -45,13 +45,13 @@
                             <div class="catThumb">
                                 <{if $child.cat_isalbum}>
                                     <a title="<{$child.cat_name}>"
-                                       href="<{xoAppUrl modules/extgallery/}>public-<{$display_type}>.php?id=<{$child.cat_id}>"><img
+                                       href="<{xoAppUrl 'modules/extgallery/'}>public-<{$display_type}>.php?id=<{$child.cat_id}>"><img
                                                 src="<{$xoops_url}>/uploads/extgallery/public-photo/thumb/thumb_<{$child.photo.photo_name}>"
                                                 alt="<{$child.photo.photo_title}>"
                                                 title="<{$child.photo.photo_title}>"></a>
                                 <{else}>
                                     <a title="<{$child.cat_name}>"
-                                       href="<{xoAppUrl modules/extgallery/}>public-categories.php?id=<{$child.cat_id}>"><img
+                                       href="<{xoAppUrl 'modules/extgallery/'}>public-categories.php?id=<{$child.cat_id}>"><img
                                                 src="<{$xoops_url}>/uploads/extgallery/public-photo/thumb/thumb_<{$child.photo.photo_name}>"
                                                 alt="<{$child.photo.photo_title}>"
                                                 title="<{$child.photo.photo_title}>"></a>
@@ -64,13 +64,13 @@
                         <div class="catThumb">
                             <{if $child.cat_isalbum}>
                                 <a title="<{$child.cat_name}>"
-                                   href="<{xoAppUrl modules/extgallery/}>public-<{$display_type}>.php?id=<{$child.cat_id}>"><img
+                                   href="<{xoAppUrl 'modules/extgallery/'}>public-<{$display_type}>.php?id=<{$child.cat_id}>"><img
                                             src="<{$xoops_url}>/uploads/extgallery/public-photo/thumb/thumb_<{$child.photo.photo_name}>"
                                             alt="<{$child.photo.photo_title}>"
                                             title="<{$child.photo.photo_title}>"></a>
                             <{else}>
                                 <a title="<{$child.cat_name}>"
-                                   href="<{xoAppUrl modules/extgallery/}>public-categories.php?id=<{$child.cat_id}>"><img
+                                   href="<{xoAppUrl 'modules/extgallery/'}>public-categories.php?id=<{$child.cat_id}>"><img
                                             src="<{$xoops_url}>/uploads/extgallery/public-photo/thumb/thumb_<{$child.photo.photo_name}>"
                                             alt="<{$child.photo.photo_title}>"
                                             title="<{$child.photo.photo_title}>"></a>
@@ -82,16 +82,16 @@
                 <!-- Fin de la modif -->
                 <{if $child.cat_isalbum}>
                 <h2><a title="<{$child.cat_name}>"
-                       href="<{xoAppUrl modules/extgallery/}>public-<{$display_type}>.php?id=<{$child.cat_id}>"><{$child.cat_name}></a>
+                       href="<{xoAppUrl 'modules/extgallery/'}>public-<{$display_type}>.php?id=<{$child.cat_id}>"><{$child.cat_name}></a>
                 </h2><br>
                 <h3><{$child.cat_desc}></h3></td>
             <{else}>
             <h2><a title="<{$child.cat_name}>"
-                   href="<{xoAppUrl modules/extgallery/}>public-categories.php?id=<{$child.cat_id}>"><{$child.cat_name}></a>
+                   href="<{xoAppUrl 'modules/extgallery/'}>public-categories.php?id=<{$child.cat_id}>"><{$child.cat_name}></a>
             </h2><br><h3><{$child.cat_desc}></h3></td>
             <{/if}>
 
-            <{if $child.cat_nb_album != 0}>
+            <{if $child.cat_nb_album|default:0 != 0}>
                 <td class="txtcenter"><{$child.cat_nb_album}></td>
             <{/if}>
             <td class="txtcenter"><{$child.cat_nb_photo}></td>
@@ -99,10 +99,10 @@
         <{/foreach}>
     </table>
 
-    <{if $show_rss}>
+    <{if !empty($show_rss)}>
         <div id="rss">
-            <a href="<{xoAppUrl modules/extgallery/public-rss.php}>" title="<{$smarty.const._MD_EXTGALLERY_RSS}>">
-                <img src="<{xoAppUrl modules/extgallery/assets/images/feed.png}>"
+            <a href="<{xoAppUrl 'modules/extgallery/public-rss.php'}>" title="<{$smarty.const._MD_EXTGALLERY_RSS}>">
+                <img src="<{xoAppUrl 'modules/extgallery/assets/images/feed.png'}>"
                      alt="<{$smarty.const._MD_EXTGALLERY_RSS}>">
             </a>
         </div>

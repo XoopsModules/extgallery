@@ -20,6 +20,41 @@
 use XoopsModules\Extgallery\Common;
 
 require_once __DIR__ . '/admin_header.php';
+
+/**
+ * @return array
+ */
+function imageMagickSupportType()
+{
+    /** @var Extgallery\Helper $helper */
+    $helper = \XoopsModules\Extgallery\Helper::getInstance();
+
+    $cmd = $helper->getConfig('graphic_lib_path') . 'convert -list format';
+    exec($cmd, $data);
+
+    $ret = [
+        'GIF Support' => '<span style="color:#FF0000;"><b>KO</b></span>',
+        'JPG Support' => '<span style="color:#FF0000;"><b>KO</b></span>',
+        'PNG Support' => '<span style="color:#FF0000;"><b>KO</b></span>',
+    ];
+
+    foreach ($data as $line) {
+        preg_match("`GIF\* GIF.*([rw]{2})`", $line, $matches);
+        if (isset($matches[1]) && 'rw' === $matches[1]) {
+            $ret['GIF Support'] = '<span style="color:#33CC33;"><b>OK</b></span>';
+        }
+        preg_match("`JPG\* JPEG.*([rw]{2})`", $line, $matches);
+        if (isset($matches[1]) && 'rw' === $matches[1]) {
+            $ret['JPG Support'] = '<span style="color:#33CC33;"><b>OK</b></span>';
+        }
+        preg_match("`PNG\* PNG.*([rw]{2})`", $line, $matches);
+        if (isset($matches[1]) && 'rw' === $matches[1]) {
+            $ret['PNG Support'] = '<span style="color:#33CC33;"><b>OK</b></span>';
+        }
+    }
+
+    return $ret;
+}
 // Display Admin header
 xoops_cp_header();
 $adminObject = \Xmf\Module\Admin::getInstance();
@@ -85,11 +120,11 @@ if ($helper->getConfig('displaySampleButton')) {
     xoops_loadLanguage('admin/modulesadmin', 'system');
     require dirname(__DIR__) . '/testdata/index.php';
 
-    $adminObject->addItemButton(constant('CO_' . $moduleDirNameUpper . '_' . 'ADD_SAMPLEDATA'), '__DIR__ . /../../testdata/index.php?op=load', 'add');
+    $adminObject->addItemButton(constant('CO_' . $moduleDirNameUpper . '_' . 'ADD_SAMPLEDATA'), '../testdata/index.php?op=load', 'add');
 
-    $adminObject->addItemButton(constant('CO_' . $moduleDirNameUpper . '_' . 'SAVE_SAMPLEDATA'), '__DIR__ . /../../testdata/index.php?op=save', 'add');
+    $adminObject->addItemButton(constant('CO_' . $moduleDirNameUpper . '_' . 'SAVE_SAMPLEDATA'), '../testdata/index.php?op=save', 'add');
 
-    //    $adminObject->addItemButton(constant('CO_' . $moduleDirNameUpper . '_' . 'EXPORT_SCHEMA'), '__DIR__ . /../../testdata/index.php?op=exportschema', 'add');
+    //    $adminObject->addItemButton(constant('CO_' . $moduleDirNameUpper . '_' . 'EXPORT_SCHEMA'), '../testdata/index.php?op=exportschema', 'add');
 
     $adminObject->displayButton('left', '');
 }

@@ -2,7 +2,6 @@
 
 namespace XoopsModules\Extgallery;
 
-/***************************************************************/
 /* PhpCaptcha - A visual and audio CAPTCHA generation library
 
    Software License Agreement (BSD License)
@@ -34,13 +33,12 @@ namespace XoopsModules\Extgallery;
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
    Last Updated:  18th April 2006                               */
-/***************************************************************/
 
 /************************ Documentation ************************/
 
 /*
 
-Documentation is available at http://www.ejeliot.com/pages/2
+Documentation is available at https://www.ejeliot.com/pages/2
 
 */
 
@@ -52,22 +50,22 @@ Documentation is available at http://www.ejeliot.com/pages/2
 
 // class defaults - change to effect globally
 
-define('CAPTCHA_SESSION_ID', 'php_captcha');
-define('CAPTCHA_WIDTH', 200); // max 500
-define('CAPTCHA_HEIGHT', 50); // max 200
-define('CAPTCHA_NUM_CHARS', 5);
-define('CAPTCHA_NUM_LINES', 70);
-define('CAPTCHA_CHAR_SHADOW', false);
-define('CAPTCHA_OWNER_TEXT', '');
-define('CAPTCHA_CHAR_SET', ''); // defaults to A-Z
-define('CAPTCHA_CASE_INSENSITIVE', true);
-define('CAPTCHA_BACKGROUND_IMAGES', '');
-define('CAPTCHA_MIN_FONT_SIZE', 18);
-define('CAPTCHA_MAX_FONT_SIZE', 26);
-define('CAPTCHA_USE_COLOUR', false);
-define('CAPTCHA_FILE_TYPE', 'jpeg');
-define('CAPTCHA_FLITE_PATH', '/usr/bin/flite');
-define('CAPTCHA_AUDIO_PATH', '/tmp/'); // must be writeable by PHP process
+\define('CAPTCHA_SESSION_ID', 'php_captcha');
+\define('CAPTCHA_WIDTH', 200); // max 500
+\define('CAPTCHA_HEIGHT', 50); // max 200
+\define('CAPTCHA_NUM_CHARS', 5);
+\define('CAPTCHA_NUM_LINES', 70);
+\define('CAPTCHA_CHAR_SHADOW', false);
+\define('CAPTCHA_OWNER_TEXT', '');
+\define('CAPTCHA_CHAR_SET', ''); // defaults to A-Z
+\define('CAPTCHA_CASE_INSENSITIVE', true);
+\define('CAPTCHA_BACKGROUND_IMAGES', '');
+\define('CAPTCHA_MIN_FONT_SIZE', 18);
+\define('CAPTCHA_MAX_FONT_SIZE', 26);
+\define('CAPTCHA_USE_COLOUR', false);
+\define('CAPTCHA_FILE_TYPE', 'jpeg');
+\define('CAPTCHA_FLITE_PATH', '/usr/bin/flite');
+\define('CAPTCHA_AUDIO_PATH', '/tmp/'); // must be writeable by PHP process
 
 /************************ End Default Options **********************/
 // don't edit below this line (unless you want to change the class!)
@@ -121,7 +119,7 @@ class PhpCaptcha
         $this->SetHeight($iHeight);
     }
 
-    public function CalculateSpacing()
+    public function CalculateSpacing(): void
     {
         $this->iSpacing = (int)($this->iWidth / $this->iNumChars);
     }
@@ -129,7 +127,7 @@ class PhpCaptcha
     /**
      * @param $iWidth
      */
-    public function SetWidth($iWidth)
+    public function SetWidth($iWidth): void
     {
         $this->iWidth = $iWidth;
         if ($this->iWidth > 500) {
@@ -141,7 +139,7 @@ class PhpCaptcha
     /**
      * @param $iHeight
      */
-    public function SetHeight($iHeight)
+    public function SetHeight($iHeight): void
     {
         $this->iHeight = $iHeight;
         if ($this->iHeight > 200) {
@@ -152,7 +150,7 @@ class PhpCaptcha
     /**
      * @param $iNumChars
      */
-    public function SetNumChars($iNumChars)
+    public function SetNumChars($iNumChars): void
     {
         $this->iNumChars = $iNumChars;
         $this->CalculateSpacing();
@@ -161,7 +159,7 @@ class PhpCaptcha
     /**
      * @param $iNumLines
      */
-    public function SetNumLines($iNumLines)
+    public function SetNumLines($iNumLines): void
     {
         $this->iNumLines = $iNumLines;
     }
@@ -169,7 +167,7 @@ class PhpCaptcha
     /**
      * @param $bCharShadow
      */
-    public function DisplayShadow($bCharShadow)
+    public function DisplayShadow($bCharShadow): void
     {
         $this->bCharShadow = $bCharShadow;
     }
@@ -177,7 +175,7 @@ class PhpCaptcha
     /**
      * @param $sOwnerText
      */
-    public function SetOwnerText($sOwnerText)
+    public function SetOwnerText($sOwnerText): void
     {
         $this->sOwnerText = $sOwnerText;
     }
@@ -185,15 +183,15 @@ class PhpCaptcha
     /**
      * @param $vCharSet
      */
-    public function SetCharSet($vCharSet)
+    public function SetCharSet($vCharSet): void
     {
         // check for input type
-        if (is_array($vCharSet)) {
+        if (\is_array($vCharSet)) {
             $this->aCharSet = $vCharSet;
         } else {
             if ('' != $vCharSet) {
                 // split items on commas
-                $aCharSet = explode(',', $vCharSet);
+                $aCharSet = \explode(',', $vCharSet);
 
                 // initialise array
                 $this->aCharSet = [];
@@ -201,17 +199,17 @@ class PhpCaptcha
                 // loop through items
                 foreach ($aCharSet as $sCurrentItem) {
                     // a range should have 3 characters, otherwise is normal character
-                    if (3 == mb_strlen($sCurrentItem)) {
+                    if (3 == \mb_strlen($sCurrentItem)) {
                         // split on range character
-                        $aRange = explode('-', $sCurrentItem);
+                        $aRange = \explode('-', $sCurrentItem);
 
                         // check for valid range
-                        if (2 == count($aRange) && $aRange[0] < $aRange[1]) {
+                        if (2 == \count($aRange) && $aRange[0] < $aRange[1]) {
                             // create array of characters from range
-                            $aRange = range($aRange[0], $aRange[1]);
+                            $aRange = \range($aRange[0], $aRange[1]);
 
                             // add to charset array
-                            $this->aCharSet = array_merge($this->aCharSet, $aRange);
+                            $this->aCharSet = \array_merge($this->aCharSet, $aRange);
                         }
                     } else {
                         $this->aCharSet[] = $sCurrentItem;
@@ -224,7 +222,7 @@ class PhpCaptcha
     /**
      * @param $bCaseInsensitive
      */
-    public function CaseInsensitive($bCaseInsensitive)
+    public function CaseInsensitive($bCaseInsensitive): void
     {
         $this->bCaseInsensitive = $bCaseInsensitive;
     }
@@ -232,7 +230,7 @@ class PhpCaptcha
     /**
      * @param $vBackgroundImages
      */
-    public function SetBackgroundImages($vBackgroundImages)
+    public function SetBackgroundImages($vBackgroundImages): void
     {
         $this->vBackgroundImages = $vBackgroundImages;
     }
@@ -240,7 +238,7 @@ class PhpCaptcha
     /**
      * @param $iMinFontSize
      */
-    public function SetMinFontSize($iMinFontSize)
+    public function SetMinFontSize($iMinFontSize): void
     {
         $this->iMinFontSize = $iMinFontSize;
     }
@@ -248,7 +246,7 @@ class PhpCaptcha
     /**
      * @param $iMaxFontSize
      */
-    public function SetMaxFontSize($iMaxFontSize)
+    public function SetMaxFontSize($iMaxFontSize): void
     {
         $this->iMaxFontSize = $iMaxFontSize;
     }
@@ -256,7 +254,7 @@ class PhpCaptcha
     /**
      * @param $bUseColour
      */
-    public function UseColour($bUseColour)
+    public function UseColour($bUseColour): void
     {
         $this->bUseColour = $bUseColour;
     }
@@ -264,126 +262,126 @@ class PhpCaptcha
     /**
      * @param $sFileType
      */
-    public function SetFileType($sFileType)
+    public function SetFileType($sFileType): void
     {
         // check for valid file type
-        if (in_array($sFileType, ['gif', 'png', 'jpeg'], true)) {
+        if (\in_array($sFileType, ['gif', 'png', 'jpeg'], true)) {
             $this->sFileType = $sFileType;
         } else {
             $this->sFileType = 'jpeg';
         }
     }
 
-    public function DrawLines()
+    public function DrawLines(): void
     {
         for ($i = 0; $i < $this->iNumLines; ++$i) {
             // allocate colour
             if ($this->bUseColour) {
-                $iLineColour = imagecolorallocate($this->oImage, mt_rand(100, 250), mt_rand(100, 250), mt_rand(100, 250));
+                $iLineColour = \imagecolorallocate($this->oImage, \mt_rand(100, 250), \mt_rand(100, 250), \mt_rand(100, 250));
             } else {
-                $iRandColour = mt_rand(100, 250);
-                $iLineColour = imagecolorallocate($this->oImage, $iRandColour, $iRandColour, $iRandColour);
+                $iRandColour = \mt_rand(100, 250);
+                $iLineColour = \imagecolorallocate($this->oImage, $iRandColour, $iRandColour, $iRandColour);
             }
 
             // draw line
-            imageline($this->oImage, mt_rand(0, $this->iWidth), mt_rand(0, $this->iHeight), mt_rand(0, $this->iWidth), mt_rand(0, $this->iHeight), $iLineColour);
+            \imageline($this->oImage, \mt_rand(0, $this->iWidth), \mt_rand(0, $this->iHeight), \mt_rand(0, $this->iWidth), \mt_rand(0, $this->iHeight), $iLineColour);
         }
     }
 
-    public function DrawOwnerText()
+    public function DrawOwnerText(): void
     {
         // allocate owner text colour
-        $iBlack = imagecolorallocate($this->oImage, 0, 0, 0);
+        $iBlack = \imagecolorallocate($this->oImage, 0, 0, 0);
         // get height of selected font
-        $iOwnerTextHeight = imagefontheight(2);
+        $iOwnerTextHeight = \imagefontheight(2);
         // calculate overall height
         $iLineHeight = $this->iHeight - $iOwnerTextHeight - 4;
 
         // draw line above text to separate from CAPTCHA
-        imageline($this->oImage, 0, $iLineHeight, $this->iWidth, $iLineHeight, $iBlack);
+        \imageline($this->oImage, 0, $iLineHeight, $this->iWidth, $iLineHeight, $iBlack);
 
         // write owner text
-        imagestring($this->oImage, 2, 3, $this->iHeight - $iOwnerTextHeight - 3, $this->sOwnerText, $iBlack);
+        \imagestring($this->oImage, 2, 3, $this->iHeight - $iOwnerTextHeight - 3, $this->sOwnerText, $iBlack);
 
         // reduce available height for drawing CAPTCHA
         $this->iHeight = $this->iHeight - $iOwnerTextHeight - 5;
     }
 
-    public function GenerateCode()
+    public function GenerateCode(): void
     {
         // reset code
         $this->sCode = '';
 
         // loop through and generate the code letter by letter
         for ($i = 0; $i < $this->iNumChars; ++$i) {
-            if (count($this->aCharSet) > 0) {
+            if (!empty($this->aCharSet)) {
                 // select random character and add to code string
-                $this->sCode .= $this->aCharSet[array_rand($this->aCharSet)];
+                $this->sCode .= $this->aCharSet[\array_rand($this->aCharSet)];
             } else {
                 // select random character and add to code string
-                $this->sCode .= chr(mt_rand(65, 90));
+                $this->sCode .= \chr(\mt_rand(65, 90));
             }
         }
 
         // save code in session variable
         if ($this->bCaseInsensitive) {
-            $_SESSION[CAPTCHA_SESSION_ID] = mb_strtoupper($this->sCode);
+            $_SESSION[CAPTCHA_SESSION_ID] = \mb_strtoupper($this->sCode);
         } else {
             $_SESSION[CAPTCHA_SESSION_ID] = $this->sCode;
         }
     }
 
-    public function DrawCharacters()
+    public function DrawCharacters(): void
     {
         $iShadowColour = '';
         // loop through and write out selected number of characters
-        for ($i = 0, $iMax = mb_strlen($this->sCode); $i < $iMax; ++$i) {
+        for ($i = 0, $iMax = \mb_strlen($this->sCode); $i < $iMax; ++$i) {
             // select random font
-            $sCurrentFont = $this->aFonts[array_rand($this->aFonts)];
+            $sCurrentFont = $this->aFonts[\array_rand($this->aFonts)];
 
             // select random colour
             if ($this->bUseColour) {
-                $iTextColour = imagecolorallocate($this->oImage, mt_rand(0, 100), mt_rand(0, 100), mt_rand(0, 100));
+                $iTextColour = \imagecolorallocate($this->oImage, \mt_rand(0, 100), \mt_rand(0, 100), \mt_rand(0, 100));
 
                 if ($this->bCharShadow) {
                     // shadow colour
-                    $iShadowColour = imagecolorallocate($this->oImage, mt_rand(0, 100), mt_rand(0, 100), mt_rand(0, 100));
+                    $iShadowColour = \imagecolorallocate($this->oImage, \mt_rand(0, 100), \mt_rand(0, 100), \mt_rand(0, 100));
                 }
             } else {
-                $iRandColour = mt_rand(0, 100);
-                $iTextColour = imagecolorallocate($this->oImage, $iRandColour, $iRandColour, $iRandColour);
+                $iRandColour = \mt_rand(0, 100);
+                $iTextColour = \imagecolorallocate($this->oImage, $iRandColour, $iRandColour, $iRandColour);
 
                 if ($this->bCharShadow) {
                     // shadow colour
-                    $iRandColour   = mt_rand(0, 100);
-                    $iShadowColour = imagecolorallocate($this->oImage, $iRandColour, $iRandColour, $iRandColour);
+                    $iRandColour   = \mt_rand(0, 100);
+                    $iShadowColour = \imagecolorallocate($this->oImage, $iRandColour, $iRandColour, $iRandColour);
                 }
             }
 
             // select random font size
-            $iFontSize = mt_rand($this->iMinFontSize, $this->iMaxFontSize);
+            $iFontSize = \mt_rand($this->iMinFontSize, $this->iMaxFontSize);
 
             // select random angle
-            $iAngle = mt_rand(-30, 30);
+            $iAngle = \mt_rand(-30, 30);
 
             // get dimensions of character in selected font and text size
-            $aCharDetails = imageftbbox($iFontSize, $iAngle, $sCurrentFont, $this->sCode[$i], []);
+            $aCharDetails = \imageftbbox($iFontSize, $iAngle, $sCurrentFont, $this->sCode[$i], []);
 
             // calculate character starting coordinates
-            $iX          = $this->iSpacing / 4 + $i * $this->iSpacing;
+            $iX          = (int)($this->iSpacing / 4 + $i * $this->iSpacing);
             $iCharHeight = $aCharDetails[2] - $aCharDetails[5];
-            $iY          = $this->iHeight / 2 + $iCharHeight / 4;
+            $iY          = (int)($this->iHeight / 2 + $iCharHeight / 4);
 
             // write text to image
-            imagefttext($this->oImage, $iFontSize, $iAngle, $iX, $iY, $iTextColour, $sCurrentFont, $this->sCode[$i], []);
+            \imagefttext($this->oImage, $iFontSize, $iAngle, $iX, $iY, $iTextColour, $sCurrentFont, $this->sCode[$i], []);
 
             if ($this->bCharShadow) {
-                $iOffsetAngle = mt_rand(-30, 30);
+                $iOffsetAngle = \mt_rand(-30, 30);
 
-                $iRandOffsetX = mt_rand(-5, 5);
-                $iRandOffsetY = mt_rand(-5, 5);
+                $iRandOffsetX = \mt_rand(-5, 5);
+                $iRandOffsetY = \mt_rand(-5, 5);
 
-                imagefttext($this->oImage, $iFontSize, $iOffsetAngle, $iX + $iRandOffsetX, $iY + $iRandOffsetY, $iShadowColour, $sCurrentFont, $this->sCode[$i], []);
+                \imagefttext($this->oImage, $iFontSize, $iOffsetAngle, $iX + $iRandOffsetX, $iY + $iRandOffsetY, $iShadowColour, $sCurrentFont, $this->sCode[$i], []);
             }
         }
     }
@@ -391,27 +389,27 @@ class PhpCaptcha
     /**
      * @param $sFilename
      */
-    public function WriteFile($sFilename)
+    public function WriteFile($sFilename): void
     {
         if ('' == $sFilename) {
             // tell browser that data is jpeg
-            header("Content-type: image/$this->sFileType");
+            \header("Content-type: image/$this->sFileType");
         }
 
         switch ($this->sFileType) {
             case 'gif':
 
-                '' != $sFilename ? imagegif($this->oImage, $sFilename) : imagegif($this->oImage);
+                '' != $sFilename ? \imagegif($this->oImage, $sFilename) : \imagegif($this->oImage);
 
                 break;
             case 'png':
 
-                '' != $sFilename ? imagepng($this->oImage, $sFilename) : imagepng($this->oImage);
+                '' != $sFilename ? \imagepng($this->oImage, $sFilename) : \imagepng($this->oImage);
 
                 break;
             default:
 
-                '' != $sFilename ? imagejpeg($this->oImage, $sFilename) : imagejpeg($this->oImage);
+                '' != $sFilename ? \imagejpeg($this->oImage, $sFilename) : \imagejpeg($this->oImage);
         }
     }
 
@@ -423,36 +421,33 @@ class PhpCaptcha
     public function Create($sFilename = '')
     {
         // check for required gd functions
-        if (!function_exists('imagecreate') || !function_exists("image$this->sFileType")
-            || ('' != $this->vBackgroundImages && !function_exists('imagecreatetruecolor'))) {
+        if (!\function_exists('imagecreate') || !\function_exists("image$this->sFileType")
+            || ('' != $this->vBackgroundImages && !\function_exists('imagecreatetruecolor'))) {
             return false;
         }
 
         // get background image if specified and copy to CAPTCHA
-        if (is_array($this->vBackgroundImages) || '' != $this->vBackgroundImages) {
+        if (\is_array($this->vBackgroundImages) || '' != $this->vBackgroundImages) {
             // create new image
-            $this->oImage = imagecreatetruecolor($this->iWidth, $this->iHeight);
+            $this->oImage = \imagecreatetruecolor($this->iWidth, $this->iHeight);
 
             // create background image
-            if (is_array($this->vBackgroundImages)) {
-                $iRandImage       = array_rand($this->vBackgroundImages);
-                $oBackgroundImage = imagecreatefromjpeg($this->vBackgroundImages[$iRandImage]);
+            if (\is_array($this->vBackgroundImages)) {
+                $iRandImage       = \array_rand($this->vBackgroundImages);
+                $oBackgroundImage = \imagecreatefromjpeg($this->vBackgroundImages[$iRandImage]);
             } else {
-                $oBackgroundImage = imagecreatefromjpeg($this->vBackgroundImages);
+                $oBackgroundImage = \imagecreatefromjpeg($this->vBackgroundImages);
             }
 
             // copy background image
-            imagecopy($this->oImage, $oBackgroundImage, 0, 0, 0, 0, $this->iWidth, $this->iHeight);
-
-            // free memory used to create background image
-            imagedestroy($oBackgroundImage);
+            \imagecopy($this->oImage, $oBackgroundImage, 0, 0, 0, 0, $this->iWidth, $this->iHeight);
         } else {
             // create new image
-            $this->oImage = imagecreate($this->iWidth, $this->iHeight);
+            $this->oImage = \imagecreate($this->iWidth, $this->iHeight);
         }
 
         // allocate white background colour
-        imagecolorallocate($this->oImage, 255, 255, 255);
+        \imagecolorallocate($this->oImage, 255, 255, 255);
 
         // check for owner text
         if ('' != $this->sOwnerText) {
@@ -460,7 +455,7 @@ class PhpCaptcha
         }
 
         // check for background image before drawing lines
-        if (!is_array($this->vBackgroundImages) && '' == $this->vBackgroundImages) {
+        if (!\is_array($this->vBackgroundImages) && '' == $this->vBackgroundImages) {
             $this->DrawLines();
         }
 
@@ -469,9 +464,6 @@ class PhpCaptcha
 
         // write out image to file or browser
         $this->WriteFile($sFilename);
-
-        // free memory used in creating image
-        imagedestroy($this->oImage);
 
         return true;
     }
@@ -487,7 +479,7 @@ class PhpCaptcha
     public static function Validate($sUserCode, $bCaseInsensitive = true)
     {
         if ($bCaseInsensitive) {
-            $sUserCode = mb_strtoupper($sUserCode);
+            $sUserCode = \mb_strtoupper($sUserCode);
         }
 
         if (!empty($_SESSION[CAPTCHA_SESSION_ID]) && $sUserCode == $_SESSION[CAPTCHA_SESSION_ID]) {

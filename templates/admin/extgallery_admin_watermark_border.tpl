@@ -1,4 +1,4 @@
-<{if $uploadfont}>
+<{if !empty($uploadfont)}>
     <div>
         <fieldset>
             <legend style="font-weight:bold; color:#990000;"><{$smarty.const._AM_EXTGALLERY_AVAILABLE_FONT}></legend>
@@ -21,7 +21,7 @@
     <div>
         <fieldset>
             <legend style="font-weight:bold; color:#990000;"><{$smarty.const._AM_EXTGALLERY_WATERMARK_CONF}></legend>
-            <{if $imagettfbbox}>
+            <{if !empty($imagettfbbox)}>
                 <{$watermarkform}>
             <{else}>
                 <{$freetypewarn}>

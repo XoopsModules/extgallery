@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ExtGallery User area
  *
@@ -10,16 +11,15 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
+use Xmf\Request;
 use XoopsModules\Extgallery;
 
 require_once __DIR__ . '/header.php';
 require_once XOOPS_ROOT_PATH . '/class/pagenav.php';
-//require_once XOOPS_ROOT_PATH . '/modules/extgallery/class/publicPerm.php';
 
 /** @var Extgallery\Helper $helper */
 $helper = Extgallery\Helper::getInstance();
@@ -30,17 +30,17 @@ require_once XOOPS_ROOT_PATH . '/header.php';
 if (!isset($_GET['id'])) {
     $catId = 0;
 } else {
-    $catId = \Xmf\Request::getInt('id', 0, 'GET');
+    $catId = Request::getInt('id', 0, 'GET');
 }
 if (!isset($_GET['start'])) {
     $start = 0;
 } else {
-    $start = \Xmf\Request::getInt('start', 0, 'GET');
+    $start = Request::getInt('start', 0, 'GET');
 }
 
 // HACK BLUETEEN TO SORT PHOTO BY USERS
 //photo_date - photo_title - photo_hits - photo_rating
-if (\Xmf\Request::hasVar('sortby', 'GET')
+if (Request::hasVar('sortby', 'GET')
     && ('photo_date' === $_GET['sortby']
         || 'photo_title' === $_GET['sortby']
         || 'photo_hits' === $_GET['sortby']
@@ -51,7 +51,7 @@ if (\Xmf\Request::hasVar('sortby', 'GET')
 }
 
 //ASC ou DESC
-if (\Xmf\Request::hasVar('orderby', 'GET') && ('DESC' === $_GET['orderby'] || 'ASC' === $_GET['orderby'])) {
+if (Request::hasVar('orderby', 'GET') && ('DESC' === $_GET['orderby'] || 'ASC' === $_GET['orderby'])) {
     $orderby = $_GET['orderby'];
 } else {
     $orderby = $GLOBALS['xoopsModuleConfig']['display_set_order'];
@@ -103,7 +103,7 @@ function convertorderbytrans($SortbyOrderby)
 
 // Check the access permission
 $permHandler = Extgallery\PublicPermHandler::getInstance();
-if ((null === $GLOBALS['xoopsUser'] || !is_object($GLOBALS['xoopsUser'])) || !$permHandler->isAllowed($GLOBALS['xoopsUser'], 'public_access', $catId)) {
+if (!$permHandler->isAllowed($GLOBALS['xoopsUser'], 'public_access', $catId)) {
     redirect_header('index.php', 3, _NOPERM);
 }
 /** @var Extgallery\PublicCategoryHandler $catHandler */
@@ -133,7 +133,7 @@ $photos = $photoHandler->objectToArray($photoHandler->getAlbumPhotoPage($catId, 
 $plugin  = Extgallery\Helper::getInstance()->getHandler('Plugin');
 $nbPhoto = count($photos);
 foreach ($photos as $i => $iValue) {
-    $params = ['catId' => $catId, 'photoId' => $photos[$i]['photo_id'], 'link' => []];
+    $params = ['catId' => $catId, 'photoId' => $iValue['photo_id'], 'link' => []];
     $plugin->triggerEvent('photoAlbumLink', $params);
     $photos[$i]['link'] = $params['link'];
 }
@@ -163,7 +163,7 @@ if (isset($catObj)) {
 }
 
 $jquery = $helper->getConfig('enable_jquery');
-$xoopsTpl->assign('jquery', $jquery);
+$xoopsTpl->assign('jquery', $jquery ?: null);
 if (1 == $jquery && 'none' !== $ajaxeffect) {
     $xoTheme->addScript('browse.php?Frameworks/jquery/jquery.js');
     switch ($ajaxeffect) {
@@ -211,8 +211,8 @@ $lang = [
 ];
 $xoopsTpl->assign('lang', $lang);
 
-$xoopsTpl->assign('enableExtra', $helper->getConfig('display_extra_field'));
-$xoopsTpl->assign('enableRating', $helper->getConfig('enable_rating'));
+$xoopsTpl->assign('enableExtra', $helper->getConfig('display_extra_field') ?: null);
+$xoopsTpl->assign('enableRating', $helper->getConfig('enable_rating') ?: null);
 $xoopsTpl->assign('nbColumn', $helper->getConfig('nb_column'));
 $xoopsTpl->assign('extgalleryName', $xoopsModule->getVar('name'));
 $xoopsTpl->assign('disp_ph_title', $helper->getConfig('disp_ph_title'));
@@ -236,12 +236,12 @@ if ('album' === $helper->getConfig('info_view') || 'both' === $helper->getConfig
 } else {
     $enable_info = 1;
 }
-$xoopsTpl->assign('enable_info', $enable_info);
-$xoopsTpl->assign('enable_photo_hits', $helper->getConfig('enable_photo_hits'));
-$xoopsTpl->assign('enable_submitter_lnk', $helper->getConfig('enable_submitter_lnk'));
-$xoopsTpl->assign('enable_show_comments', $helper->getConfig('enable_show_comments'));
-$xoopsTpl->assign('enable_date', $helper->getConfig('enable_date'));
-$xoopsTpl->assign('show_rss', $helper->getConfig('show_rss'));
+$xoopsTpl->assign('enable_info', $enable_info ?: null);
+$xoopsTpl->assign('enable_photo_hits', $helper->getConfig('enable_photo_hits') ?: null);
+$xoopsTpl->assign('enable_submitter_lnk', $helper->getConfig('enable_submitter_lnk') ?: null);
+$xoopsTpl->assign('enable_show_comments', $helper->getConfig('enable_show_comments') ?: null);
+$xoopsTpl->assign('enable_date', $helper->getConfig('enable_date') ?: null);
+$xoopsTpl->assign('show_rss', $helper->getConfig('show_rss') ?: null);
 
 //for tooltip
 $xoopsTpl->assign('album_tooltip_borderwidth', $helper->getConfig('album_tooltip_borderwidth'));

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ExtGallery User area
  *
@@ -10,15 +11,14 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
+use Xmf\Request;
 use XoopsModules\Extgallery;
 
 require_once __DIR__ . '/header.php';
-//require_once XOOPS_ROOT_PATH . '/modules/extgallery/class/publicPerm.php';
 
 $GLOBALS['xoopsOption']['template_main'] = 'extgallery_public-slideshow.tpl';
 require_once XOOPS_ROOT_PATH . '/header.php';
@@ -26,7 +26,7 @@ require_once XOOPS_ROOT_PATH . '/header.php';
 /** @var Extgallery\Helper $helper */
 $helper = Extgallery\Helper::getInstance();
 
-$catId = \Xmf\Request::getInt('id', 0, 'GET');
+$catId = Request::getInt('id', 0, 'GET');
 
 // Check the access permission
 $permHandler = Extgallery\PublicPermHandler::getInstance();
@@ -69,7 +69,7 @@ $xoTheme->addMeta('link', $rel, $attributes);
 $xoTheme->addStylesheet('modules/extgallery/assets/css/style.css');
 
 $jquery = $helper->getConfig('enable_jquery');
-$xoopsTpl->assign('jquery', $jquery);
+$xoopsTpl->assign('jquery', $jquery ?: null);
 if (1 == $jquery) {
     $xoTheme->addScript('browse.php?Frameworks/jquery/jquery.js');
     switch ($ajaxeffect) {
@@ -95,7 +95,7 @@ if (1 == $jquery) {
     }
 }
 
-$xoopsTpl->assign('show_rss', $helper->getConfig('show_rss'));
+$xoopsTpl->assign('show_rss', $helper->getConfig('show_rss') ?: null);
 
 //for galleryview
 $xoopsTpl->assign('galleryview_panelwidth', $helper->getConfig('galleryview_panelwidth'));

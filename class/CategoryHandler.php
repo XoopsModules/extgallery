@@ -13,14 +13,11 @@ namespace XoopsModules\Extgallery;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
 use XoopsModules\Extgallery;
-
-// defined('XOOPS_ROOT_PATH') || die('Restricted access');
 
 /**
  * Class Extgallery\CategoryHandler
@@ -36,9 +33,9 @@ class CategoryHandler extends Extgallery\PersistableObjectHandler
      */
     public function __construct(\XoopsDatabase $db, $type)
     {
-        parent::__construct($db, 'extgallery_' . $type . 'cat', ucfirst($type) . 'Category', 'cat_id');
+        parent::__construct($db, 'extgallery_' . $type . 'cat', \ucfirst($type) . 'Category', 'cat_id');
         //$this->_nestedTree = new NestedTree($db, 'extgallery_'.$type.'cat', 'cat_id', 'cat_pid', 'cat_id');
-        $this->_photoHandler = Extgallery\Helper::getInstance()->getHandler(ucfirst($type) . 'Photo');
+        $this->_photoHandler = Extgallery\Helper::getInstance()->getHandler(\ucfirst($type) . 'Photo');
     }
 
     /**
@@ -112,8 +109,8 @@ class CategoryHandler extends Extgallery\PersistableObjectHandler
         $includeSelf = false,
         $childrenOnly = false,
         $withRestrict = true,
-        $permType = 'public_access')
-    {
+        $permType = 'public_access'
+    ) {
         $cat = $this->get($id);
 
         $nleft     = $cat->getVar('nleft');
@@ -162,6 +159,7 @@ class CategoryHandler extends Extgallery\PersistableObjectHandler
 
     /**
      * @param int $id
+     * @return mixed|null
      */
     public function getCat($id = 0)
     {
@@ -174,7 +172,7 @@ class CategoryHandler extends Extgallery\PersistableObjectHandler
         $criteria->add(new \Criteria('cat_id', $id));
         $ret = $this->getObjects($criteria);
 
-        if (count($ret) > 0) {
+        if (\count($ret) > 0) {
             return $ret[0];
         }
 
@@ -233,11 +231,11 @@ class CategoryHandler extends Extgallery\PersistableObjectHandler
             //$query = sprintf('select * from %s where nleft < %d and nright > %d order by nlevel', $this->table, $node['nleft'], $node['nright']);
         }
         $temp = $this->getCatRestrictCriteria();
-        if (is_object($temp)) {
+        if (\is_object($temp)) {
             $criteria->add($temp);
         }
         $temp2 = $this->getCatRestrictCriteria('public_displayed');
-        if (is_object($temp)) {
+        if (\is_object($temp2)) {
             $criteria->add($temp2);
         }
         $criteria->setSort('nlevel');
@@ -301,8 +299,8 @@ class CategoryHandler extends Extgallery\PersistableObjectHandler
         $selected = 0,
         $extra = '',
         $displayWeight = false,
-        $permType = 'public_access')
-    {
+        $permType = 'public_access'
+    ) {
         $cats = $this->getDescendants(0, false, false, true, $permType);
 
         return $this->makeSelect($cats, $name, $selectMode, $addEmpty, $selected, $extra, $displayWeight);
@@ -380,7 +378,7 @@ class CategoryHandler extends Extgallery\PersistableObjectHandler
                 $catName .= ' [' . $cat->getVar('cat_weight') . ']';
             }
 
-            $ret .= '<option value="' . $cat->getVar('cat_id') . '"' . $selectedOption . '' . $disableOption . '>' . $catName . '</option>';
+            $ret .= '<option value="' . $cat->getVar('cat_id') . '"' . $selectedOption . $disableOption . '>' . $catName . '</option>';
         }
         $ret .= '</select>';
 
@@ -397,10 +395,11 @@ class CategoryHandler extends Extgallery\PersistableObjectHandler
         $cats           = $this->getDescendants();
         $ret            = '<select name="options[]" multiple="multiple">';
         $selectedOption = '';
-        if ($allCat = in_array(0, $selected, true)) {
+        $allCat         = \in_array(0, $selected, true);
+        if ($allCat) {
             $selectedOption = ' selected';
         }
-        $ret .= '<option value="0"' . $selectedOption . '>' . _MB_EXTGALLERY_ALL_CATEGORIES . '</option>';
+        $ret .= '<option value="0"' . $selectedOption . '>' . \_MB_EXTGALLERY_ALL_CATEGORIES . '</option>';
         foreach ($cats as $cat) {
             $prefix = '';
             for ($i = 0; $i < $cat->getVar('nlevel') - 1; ++$i) {
@@ -409,7 +408,7 @@ class CategoryHandler extends Extgallery\PersistableObjectHandler
             $selectedOption = '';
             $disableOption  = '';
 
-            if (!$allCat && in_array($cat->getVar('cat_id'), $selected, true)) {
+            if (!$allCat && \in_array($cat->getVar('cat_id'), $selected, true)) {
                 $selectedOption = ' selected';
             }
 
@@ -417,7 +416,7 @@ class CategoryHandler extends Extgallery\PersistableObjectHandler
                 $disableOption = ' disabled="disabled"';
             }
 
-            $ret .= '<option value="' . $cat->getVar('cat_id') . '"' . $selectedOption . '' . $disableOption . '>' . $prefix . ' ' . $cat->getVar('cat_name') . '</option>';
+            $ret .= '<option value="' . $cat->getVar('cat_id') . '"' . $selectedOption . $disableOption . '>' . $prefix . ' ' . $cat->getVar('cat_name') . '</option>';
         }
         $ret .= '</select>';
 
@@ -485,7 +484,7 @@ class CategoryHandler extends Extgallery\PersistableObjectHandler
         // and nright of (tree size * 2 + 1)
 
         // Errase category and photo counter
-        $query = sprintf('UPDATE `%s` SET cat_nb_album = 0, cat_nb_photo = 0;', $this->table);
+        $query = \sprintf('UPDATE `%s` SET cat_nb_album = 0, cat_nb_photo = 0;', $this->table);
         $this->db->queryF($query);
 
         foreach ($data as $id => $row) {
@@ -500,7 +499,7 @@ class CategoryHandler extends Extgallery\PersistableObjectHandler
                 $criteria = new \CriteriaCompo();
                 $criteria->add(new \Criteria('cat_id', $id));
                 $criteria->add(new \Criteria('photo_approved', 1));
-                /** @var Extgallery\CategoryHandler $this ->_photoHandler */
+                /** @var Extgallery\CategoryHandler $this- >_photoHandler */
                 $nbPhoto = $this->_photoHandler->getCount($criteria);
 
                 // Update all parent of this album
@@ -509,18 +508,18 @@ class CategoryHandler extends Extgallery\PersistableObjectHandler
                     $upNbAlbum = 'cat_nb_album = cat_nb_album + 1, ';
                 }
                 $sql   = 'UPDATE `%s` SET ' . $upNbAlbum . 'cat_nb_photo = cat_nb_photo + %d WHERE nleft < %d AND nright > %d;';
-                $query = sprintf($sql, $this->table, $nbPhoto, $row['nleft'], $row['nright']);
+                $query = \sprintf($sql, $this->table, $nbPhoto, $row['nleft'], $row['nright']);
                 $this->db->queryF($query);
 
                 // Update this album if needed
                 if (0 != $nbPhoto) {
                     $sql   = 'UPDATE `%s`SET cat_nb_photo = %d WHERE `%s` = %d';
-                    $query = sprintf($sql, $this->table, $nbPhoto, $this->keyName, $id);
+                    $query = \sprintf($sql, $this->table, $nbPhoto, $this->keyName, $id);
                     $this->db->queryF($query);
                 }
             }
 
-            $query = sprintf('UPDATE `%s`SET nlevel = %d, nleft = %d, nright = %d WHERE `%s` = %d;', $this->table, $row['nlevel'], $row['nleft'], $row['nright'], $this->keyName, $id);
+            $query = \sprintf('UPDATE `%s`SET nlevel = %d, nleft = %d, nright = %d WHERE `%s` = %d;', $this->table, $row['nlevel'], $row['nleft'], $row['nright'], $this->keyName, $id);
             $this->db->queryF($query);
         }
     }
@@ -535,11 +534,11 @@ class CategoryHandler extends Extgallery\PersistableObjectHandler
      * in subrequests are held over to when control is returned so the nright
      * can be assigned.
      *
-     * @param array &$arr   A reference to the data array, since we need to
+     * @param array $arr    A reference to the data array, since we need to
      *                      be able to update the data in it
-     * @param int    $id    The ID of the current node to process
-     * @param int    $level The nlevel to assign to the current node
-     * @param int   &$n     A reference to the running tally for the n-value
+     * @param int   $id     The ID of the current node to process
+     * @param int   $level  The nlevel to assign to the current node
+     * @param int   $n      A reference to the running tally for the n-value
      */
     public function _generateTreeData(&$arr, $id, $level, &$n)
     {
@@ -561,27 +560,11 @@ class CategoryHandler extends Extgallery\PersistableObjectHandler
      */
     public function getCatRestrictCriteria($permType = 'public_access')
     {
-        if (null !== $GLOBALS['xoopsUser'] && is_object($GLOBALS['xoopsUser'])) {
-            $permHandler       = $this->getPermHandler();
-            $allowedCategories = $permHandler->getAuthorizedPublicCat($GLOBALS['xoopsUser'], $permType);
+        // a guest has the rights of the group for anonymous users
+        $user              = ($GLOBALS['xoopsUser'] ?? null) instanceof \XoopsUser ? $GLOBALS['xoopsUser'] : '';
+        $allowedCategories = $this->getPermHandler()->getAuthorizedPublicCat($user, $permType);
 
-            $count = count($allowedCategories);
-            if ($count > 0) {
-                $in = '(' . $allowedCategories[0];
-                array_shift($allowedCategories);
-                foreach ($allowedCategories as $allowedCategory) {
-                    $in .= ',' . $allowedCategory;
-                }
-                $in       .= ')';
-                $criteria = new \Criteria('cat_id', $in, 'IN');
-            } else {
-                $criteria = new \Criteria('cat_id', '(0)', 'IN');
-            }
-
-            return $criteria;
-        }
-
-        return false;
+        return new \Criteria('cat_id', '(' . \implode(',', \array_map('intval', $allowedCategories) ?: [0]) . ')', 'IN');
     }
 
     /**

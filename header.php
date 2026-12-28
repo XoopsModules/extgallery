@@ -1,8 +1,10 @@
 <?php
 
+
+require_once __DIR__ . '/preloads/autoloader.php';
 use XoopsModules\Extgallery;
 
-require_once dirname(dirname(__DIR__)) . '/mainfile.php';
+require_once \dirname(__DIR__, 2) . '/mainfile.php';
 $moduleDirName = basename(__DIR__);
 require_once __DIR__ . '/include/common.php';
 
@@ -10,6 +12,7 @@ require_once XOOPS_ROOT_PATH . '/class/xoopsformloader.php';
 
 //require_once __DIR__ . '/class/Utility.php';
 
+/** @var \XoopsGroupPermHandler $grouppermHandler */
 $grouppermHandler = xoops_getHandler('groupperm');
 $groups           = is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getGroups() : [XOOPS_GROUP_ANONYMOUS];
 

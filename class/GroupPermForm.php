@@ -13,14 +13,11 @@ namespace XoopsModules\Extgallery;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
 use XoopsModules\Extgallery;
-
-// defined('XOOPS_ROOT_PATH') || die('Restricted access');
 
 require_once XOOPS_ROOT_PATH . '/class/xoopsform/grouppermform.php';
 
@@ -43,19 +40,22 @@ class GroupPermForm extends \XoopsGroupPermForm
         parent::__construct($title, $modid, $permname, $permdesc, $url, $anonymous);
     }
 
+    /**
+     * @return string|void
+     */
     public function render()
     {
         // load all child ids for javascript codes
-        foreach (array_keys($this->_itemTree) as $item_id) {
+        foreach (\array_keys($this->_itemTree) as $item_id) {
             $this->_itemTree[$item_id]['allchild'] = [];
             $this->_loadAllChildItemIds($item_id, $this->_itemTree[$item_id]['allchild']);
         }
         /** @var \XoopsGroupPermHandler $grouppermHandler */
-        $grouppermHandler = xoops_getHandler('groupperm');
+        $grouppermHandler = \xoops_getHandler('groupperm');
         /** @var \XoopsMemberHandler $memberHandler */
-        $memberHandler = xoops_getHandler('member');
+        $memberHandler = \xoops_getHandler('member');
         $glist         = $memberHandler->getGroupList();
-        foreach (array_keys($glist) as $i) {
+        foreach (\array_keys($glist) as $i) {
             if (XOOPS_GROUP_ANONYMOUS == $i && !$this->_showAnonymous) {
                 continue;
             }
@@ -67,18 +67,18 @@ class GroupPermForm extends \XoopsGroupPermForm
             unset($ele);
         }
         $tray = new \XoopsFormElementTray('');
-        $tray->addElement(new \XoopsFormButton('', 'submit', _SUBMIT, 'submit'));
-        $tray->addElement(new \XoopsFormButton('', 'reset', _CANCEL, 'reset'));
+        $tray->addElement(new \XoopsFormButton('', 'submit', \_SUBMIT, 'submit'));
+        $tray->addElement(new \XoopsFormButton('', 'reset', \_CANCEL, 'reset'));
         $this->addElement($tray);
         echo '<h4>' . $this->getTitle() . '</h4>';
         if ($this->_permDesc) {
             echo $this->_permDesc . '<br><br>';
         }
         echo "<form name='" . $this->getName() . '\' id=\'' . $this->getName() . '\' action=\'' . $this->getAction() . '\' method=\'' . $this->getMethod() . '\'' . $this->getExtra() . ">\n<table width='100%' class='outer' cellspacing='1' valign='top'>\n";
-        $elements = &$this->getElements();
+        $elements = $this->getElements();
         $hidden   = '';
-        foreach (array_keys($elements) as $i) {
-            if (!is_object($elements[$i])) {
+        foreach (\array_keys($elements) as $i) {
+            if (!\is_object($elements[$i])) {
                 echo $elements[$i];
             } elseif (!$elements[$i]->isHidden()) {
                 echo "<tr valign='top' align='left'><td class='head'>" . $elements[$i]->getCaption();
@@ -86,7 +86,7 @@ class GroupPermForm extends \XoopsGroupPermForm
                     echo '<br><br><span style="font-weight: normal;">' . $elements[$i]->getDescription() . '</span>';
                 }
                 echo "</td>\n<td class='even'>\n";
-                if (is_a($elements[$i], 'Extgallery\GroupFormCheckBox')) {
+                if (\is_a($elements[$i], GroupFormCheckBox::class)) {
                     $elements[$i]->render();
                 } else {
                     echo $elements[$i]->render();

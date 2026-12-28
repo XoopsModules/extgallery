@@ -1,6 +1,6 @@
 <div class="listphotos">
     <ul>
-        <{foreach item=photo from=$block.photos}>
+        <{foreach item=photo from=$block.photos|default:null}>
             <li>
                 <a title="<{$photo.photo_title}>"
                    href="<{$xoops_url}>/modules/extgallery/public-photo.php?photoId=<{$photo.photo_id}>"><{$photo.photo_title}></a>

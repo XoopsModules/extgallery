@@ -37,6 +37,7 @@ switch ($op) {
 
         switch ($step) {
             case 'enreg':
+                Extgallery\Utility::requireToken('public-category.php');
 
                 /** @var Extgallery\PublicCategoryHandler $catHandler */
                 $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
@@ -60,6 +61,7 @@ switch ($op) {
 
         switch ($step) {
             case 'enreg':
+                Extgallery\Utility::requireToken('public-category.php');
 
                 if (\Xmf\Request::hasVar('submit', 'POST')) {
                     /** @var Extgallery\PublicCategoryHandler $catHandler */
@@ -67,10 +69,10 @@ switch ($op) {
                     $catHandler->modifyCat($_POST);
 
                     redirect_header('public-category.php', 3, _AM_EXTGALLERY_CAT_MODIFIED);
-                } elseif ($_POST['delete']) {
+                } elseif (\Xmf\Request::hasVar('delete', 'POST')) {
                     xoops_cp_header();
 
-                    xoops_confirm(['cat_id' => $_POST['cat_id'], 'step' => 'enreg'], 'public-category.php?op=delete', _AM_EXTGALLERY_DELETE_CAT_CONFIRM);
+                    xoops_confirm(['cat_id' => \Xmf\Request::getInt('cat_id', 0, 'POST'), 'step' => 'enreg'], 'public-category.php?op=delete', _AM_EXTGALLERY_DELETE_CAT_CONFIRM);
                     //                    xoops_cp_footer();
                     require_once __DIR__ . '/admin_footer.php';
                 }
@@ -82,8 +84,8 @@ switch ($op) {
 
                 // Check if they are selected category
 
-                if (!isset($_POST['cat_id'])) {
-                    redirect_header('photo.php', 3, _AM_EXTGALLERY_NO_CATEGORY_SELECTED);
+                if (!\Xmf\Request::hasVar('cat_id', 'POST')) {
+                    redirect_header('public-category.php', 3, _AM_EXTGALLERY_NO_CATEGORY_SELECTED);
                 }
                 /** @var Extgallery\PublicCategoryHandler $catHandler */
                 $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
@@ -91,7 +93,10 @@ switch ($op) {
                 $photoHandler = Extgallery\Helper::getInstance()->getHandler('PublicPhoto');
 
                 /** @var Extgallery\PublicCategory $cat */
-                $cat       = $catHandler->getCat($_POST['cat_id']);
+                $cat       = $catHandler->getCat(\Xmf\Request::getInt('cat_id', 0, 'POST'));
+                if (!is_object($cat)) {
+                    redirect_header('public-category.php', 3, _AM_EXTGALLERY_NO_CATEGORY_SELECTED);
+                }
                 $photosCat = $photoHandler->getCatPhoto($cat);
 
                 xoops_cp_header();
@@ -152,7 +157,7 @@ switch ($op) {
                 $elementTrayButton->addElement(new \XoopsFormButton('', 'submit', _SUBMIT, 'submit'));
                 $elementTrayButton->addElement(new \XoopsFormButton('', 'delete', _DELETE, 'submit'));
                 $form->addElement($elementTrayButton);
-                $form->addElement(new \XoopsFormHidden('cat_id', $_POST['cat_id']));
+                $form->addElement(new \XoopsFormHidden('cat_id', \Xmf\Request::getInt('cat_id', 0, 'POST')));
                 $form->addElement(new \XoopsFormHidden('step', 'enreg'));
                 $xoopsTpl->assign('formmodifcat', $form->render());
 
@@ -169,10 +174,11 @@ switch ($op) {
 
         switch ($step) {
             case 'enreg':
+                Extgallery\Utility::requireToken('public-category.php');
                 /** @var Extgallery\PublicCategoryHandler $catHandler */
                 $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
 
-                $catHandler->deleteCat($_POST['cat_id']);
+                $catHandler->deleteCat(\Xmf\Request::getInt('cat_id', 0, 'POST'));
 
                 redirect_header('public-category.php', 3, _AM_EXTGALLERY_CAT_DELETED);
 

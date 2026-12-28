@@ -2,6 +2,11 @@
 
 namespace XoopsModules\Extgallery;
 
+use CriteriaCompo;
+use CriteriaElement;
+use MyTextSanitizer;
+use XoopsModelRead;
+
 /**
  * Extended object handlers
  *
@@ -12,10 +17,8 @@ namespace XoopsModules\Extgallery;
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         http://www.fsf.org/copyleft/gpl.html GNU public license
- * @package         kernel
- * @subpackage      model
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           2.3.0
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  */
@@ -24,38 +27,39 @@ namespace XoopsModules\Extgallery;
  * Object render handler class.
  *
  * @author      Taiwen Jiang <phppp@users.sourceforge.net>
- * @copyright   XOOPS Project (https://xoops.org)
+ * @copyright   2000-2026 XOOPS Project (https://xoops.org)
  *
  * {@link XoopsObjectAbstract}
  */
-class ModelReadIterator extends \XoopsModelRead
+class ModelReadIterator extends XoopsModelRead
 {
     /**
      * get all objects matching a condition
      *
      * @param \CriteriaElement $criteria  {@link CriteriaElement}
      *                                    to match
-     * @param  array           $fields    variables to fetch
-     * @param  bool            $asObject  flag indicating as object, otherwise as array
-     * @param  bool            $id_as_key use the ID as key for the array
+     * @param array            $fields    variables to fetch
+     * @param bool             $asObject  flag indicating as object, otherwise as array
+     * @param bool             $id_as_key use the ID as key for the array
      * @return array           of objects/array {@link XoopsObject}
      */
-    public function &getAll(\CriteriaElement $criteria = null, $fields = null, $asObject = true, $id_as_key = true)
+    public function &getAll(?CriteriaElement $criteria = null, $fields = null, $asObject = true, $id_as_key = true)
     {
-        if ($fields && is_array($fields)) {
-            if (!in_array($this->handler->keyName, $fields, true)) {
+        if ($fields && \is_array($fields)) {
+            if (!\in_array($this->handler->keyName, $fields, true)) {
                 $fields[] = $this->handler->keyName;
             }
-            $select = '`' . implode('`, `', $fields) . '`';
+            $select = '`' . \implode('`, `', $fields) . '`';
         } else {
             $select = '*';
         }
         $limit = null;
         $start = null;
         $sql   = "SELECT {$select} FROM `{$this->handler->table}`";
-        if (isset($criteria) && is_subclass_of($criteria, 'CriteriaElement')) {
-            $sql .= ' ' . $criteria->renderWhere();
-            if ($sort = $criteria->getSort()) {
+         if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
+            $sql  .= ' ' . $criteria->renderWhere();
+            $sort = $criteria->getSort();
+            if ($sort) {
                 $sql      .= " ORDER BY {$sort} " . $criteria->getOrder();
                 $orderSet = true;
             }
@@ -66,6 +70,10 @@ class ModelReadIterator extends \XoopsModelRead
             $sql .= " ORDER BY `{$this->handler->keyName}` DESC";
         }
         $result = $this->handler->db->query($sql, $limit, $start);
+        if (!$this->handler->db->isResultSet($result)) {
+            throw new \RuntimeException(
+                \sprintf(\_DB_QUERY_ERROR, $sql) . $this->handler->db->error(), \E_USER_ERROR);
+        }
         $ret    = [];
         if ($asObject) {
             while (false !== ($myrow = $this->handler->db->fetchArray($result))) {
@@ -83,9 +91,9 @@ class ModelReadIterator extends \XoopsModelRead
             while (false !== ($myrow = $this->handler->db->fetchArray($result))) {
                 $object->assignVars($myrow);
                 if ($id_as_key) {
-                    $ret[$myrow[$this->handler->keyName]] = $object->getValues(array_keys($myrow));
+                    $ret[$myrow[$this->handler->keyName]] = $object->getValues(\array_keys($myrow));
                 } else {
-                    $ret[] = $object->getValues(array_keys($myrow));
+                    $ret[] = $object->getValues(\array_keys($myrow));
                 }
             }
             unset($object);
@@ -106,9 +114,9 @@ class ModelReadIterator extends \XoopsModelRead
      *
      * @return array
      */
-    public function &getObjects(\CriteriaElement $criteria = null, $id_as_key = false, $as_object = true)
+    public function &getObjects(?CriteriaElement $criteria = null, $id_as_key = false, $as_object = true)
     {
-        $objects = &$this->getAll($criteria, null, $as_object, $id_as_key);
+        $objects = $this->getAll($criteria, null, $as_object, $id_as_key);
 
         return $objects;
     }
@@ -122,11 +130,11 @@ class ModelReadIterator extends \XoopsModelRead
      *
      * @return array
      */
-    public function getList(\CriteriaElement $criteria = null, $limit = 0, $start = 0)
+    public function getList(?CriteriaElement $criteria = null, $limit = 0, $start = 0)
     {
         $ret = [];
         if (null === $criteria) {
-            $criteria = new \CriteriaCompo();
+            $criteria = new CriteriaCompo();
         }
 
         $sql = "SELECT `{$this->handler->keyName}`";
@@ -134,23 +142,24 @@ class ModelReadIterator extends \XoopsModelRead
             $sql .= ", `{$this->handler->identifierName}`";
         }
         $sql .= " FROM `{$this->handler->table}`";
-        if (isset($criteria) && is_subclass_of($criteria, 'CriteriaElement')) {
-            $sql .= ' ' . $criteria->renderWhere();
-            if ($sort = $criteria->getSort()) {
+         if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
+            $sql  .= ' ' . $criteria->renderWhere();
+            $sort = $criteria->getSort();
+            if ($sort) {
                 $sql .= ' ORDER BY ' . $sort . ' ' . $criteria->getOrder();
             }
             $limit = $criteria->getLimit();
             $start = $criteria->getStart();
         }
         $result = $this->handler->db->query($sql, $limit, $start);
-        if (!$result) {
+        if (!$this->handler->db->isResultSet($result)) {
             return $ret;
         }
 
         $myts = \MyTextSanitizer::getInstance();
         while (false !== ($myrow = $this->handler->db->fetchArray($result))) {
             //identifiers should be textboxes, so sanitize them like that
-            $ret[$myrow[$this->handler->keyName]] = empty($this->handler->identifierName) ? 1 : $myts->htmlSpecialChars($myrow[$this->handler->identifierName]);
+            $ret[$myrow[$this->handler->keyName]] = empty($this->handler->identifierName) ? 1 : \htmlspecialchars($myrow[$this->handler->identifierName], \ENT_QUOTES | \ENT_HTML5);
         }
 
         return $ret;
@@ -159,15 +168,15 @@ class ModelReadIterator extends \XoopsModelRead
     /**
      * get IDs of objects matching a condition
      *
-     * @param  \CriteriaElement $criteria {@link CriteriaElement} to match
+     * @param \CriteriaElement $criteria {@link CriteriaElement} to match
      * @return array           of object IDs
      */
-    public function &getIds(\CriteriaElement $criteria = null)
+    public function &getIds(?CriteriaElement $criteria = null)
     {
         $ret   = [];
         $sql   = "SELECT `{$this->handler->keyName}` FROM `{$this->handler->table}`";
         $limit = $start = null;
-        if (isset($criteria) && is_subclass_of($criteria, 'CriteriaElement')) {
+         if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             $sql   .= ' ' . $criteria->renderWhere();
             $limit = $criteria->getLimit();
             $start = $criteria->getStart();
@@ -187,27 +196,27 @@ class ModelReadIterator extends \XoopsModelRead
      *
      * {@link CriteriaCompo}
      *
-     * @param  int              $limit    Max number of objects to fetch
-     * @param  int              $start    Which record to start at
-     * @param  \CriteriaElement $criteria {@link CriteriaElement} to match
-     * @param  array            $fields   variables to fetch
-     * @param  bool             $asObject flag indicating as object, otherwise as array
+     * @param int              $limit    Max number of objects to fetch
+     * @param int              $start    Which record to start at
+     * @param \CriteriaElement $criteria {@link CriteriaElement} to match
+     * @param array            $fields   variables to fetch
+     * @param bool             $asObject flag indicating as object, otherwise as array
      * @return array           of objects    {@link XoopsObject}
      */
     public function &getByLimit(
         $limit = 0,
         $start = 0,
-        \CriteriaElement $criteria = null,
+        ?CriteriaElement $criteria = null,
         $fields = null,
-        $asObject = true)
-    {
-        $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1);
-        trigger_error(__CLASS__ . '::' . __FUNCTION__ . '() is deprecated, please use getAll instead.' . ". Called from {$trace[0]['file']}line {$trace[0]['line']}", E_USER_WARNING);
-        if (isset($criteria) && is_subclass_of($criteria, 'CriteriaElement')) {
+        $asObject = true
+    ) {
+        $trace = \debug_backtrace(\DEBUG_BACKTRACE_IGNORE_ARGS, 1);
+        \trigger_error(__CLASS__ . '::' . __FUNCTION__ . '() is deprecated, please use getAll instead.' . ". Called from {$trace[0]['file']}line {$trace[0]['line']}", E_USER_DEPRECATED);
+         if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             $criteria->setLimit($limit);
             $criteria->setStart($start);
         } elseif (!empty($limit)) {
-            $criteria = new \CriteriaCompo();
+            $criteria = new CriteriaCompo();
             $criteria->setLimit($limit);
             $criteria->setStart($start);
         }
@@ -219,16 +228,19 @@ class ModelReadIterator extends \XoopsModelRead
     /**
      * Convert a database resultset to a returnable array
      *
-     * @param      $result    database resultset
-     * @param bool $id_as_key - should NOT be used with joint keys
-     * @param bool $as_object
+     * @param database $result    resultset
+     * @param bool     $id_as_key - should NOT be used with joint keys
+     * @param bool     $as_object
      *
      * @return array
      */
     public function convertResultSet($result, $id_as_key = false, $as_object = true)
     {
-        $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1);
-        trigger_error(__CLASS__ . '::' . __FUNCTION__ . '() is deprecated.' . ". Called from {$trace[0]['file']}line {$trace[0]['line']}", E_USER_WARNING);
+        $trace = \debug_backtrace(\DEBUG_BACKTRACE_IGNORE_ARGS, 1);
+        \trigger_error(__CLASS__ . '::' . __FUNCTION__ . '() is deprecated.' . ". Called from {$trace[0]['file']}line {$trace[0]['line']}", E_USER_DEPRECATED);
+        if (!$this->handler->db->isResultSet($result)) {
+            return false;
+        }
         $ret = [];
         while (false !== ($myrow = $this->handler->db->fetchArray($result))) {
             $obj = $this->handler->create(false);
@@ -239,7 +251,7 @@ class ModelReadIterator extends \XoopsModelRead
                 } else {
                     $row  = [];
                     $vars = $obj->getVars();
-                    foreach (array_keys($vars) as $i) {
+                    foreach (\array_keys($vars) as $i) {
                         $row[$i] = $obj->getVar($i);
                     }
                     $ret[] = $row;
@@ -250,7 +262,7 @@ class ModelReadIterator extends \XoopsModelRead
                 } else {
                     $row  = [];
                     $vars = $obj->getVars();
-                    foreach (array_keys($vars) as $i) {
+                    foreach (\array_keys($vars) as $i) {
                         $row[$i] = $obj->getVar($i);
                     }
                     $ret[$myrow[$this->handler->keyName]] = $row;

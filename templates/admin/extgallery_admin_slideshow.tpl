@@ -1,4 +1,4 @@
-<{if $displayslideshow}>
+<{if !empty($displayslideshow)}>
     <fieldset>
         <legend style="font-weight:bold; color:#990000;"><{$smarty.const._AM_EXTGALLERY_SLIDESHOW_CONF}></legend>
         <div class="green bold"><{$smarty.const._AM_EXTGALLERY_SLIDESHOW_ENABLE}></div>

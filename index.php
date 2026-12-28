@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ExtGallery User area
  *
@@ -10,9 +11,8 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
 use XoopsModules\Extgallery;
@@ -29,7 +29,9 @@ require_once XOOPS_ROOT_PATH . '/header.php';
 /** @var Extgallery\PublicCategoryHandler $catHandler */
 $catHandler = $helper->getHandler('PublicCategory');
 
-$cats = $catHandler->objectToArray($catHandler->getChildren(0), ['photo_id']);
+$albumlinkname = $albumurl = '';
+
+$cats = array_map(static fn(array $cat): array => $cat + ['photo' => []], $catHandler->objectToArray($catHandler->getChildren(0), ['photo_id']));
 $xoopsTpl->assign('cats', $cats);
 
 $rel                 = 'alternate';
@@ -50,7 +52,7 @@ $xoopsTpl->assign('lang', $lang);
 $xoopsTpl->assign('extgalleryName', $xoopsModule->getVar('name'));
 $xoopsTpl->assign('disp_cat_img', $helper->getConfig('disp_cat_img'));
 $xoopsTpl->assign('display_type', $helper->getConfig('display_type'));
-$xoopsTpl->assign('show_rss', $helper->getConfig('show_rss'));
+$xoopsTpl->assign('show_rss', $helper->getConfig('show_rss') ?: null);
 
 // pk ------------------- add upload and view-my-album links to main page
 if (null !== $GLOBALS['xoopsUser'] && is_object($GLOBALS['xoopsUser'])) {

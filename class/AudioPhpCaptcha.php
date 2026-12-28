@@ -2,7 +2,6 @@
 
 namespace XoopsModules\Extgallery;
 
-/***************************************************************/
 /* PhpCaptcha - A visual and audio CAPTCHA generation library
 
    Software License Agreement (BSD License)
@@ -34,13 +33,12 @@ namespace XoopsModules\Extgallery;
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
    Last Updated:  18th April 2006                               */
-/***************************************************************/
 
 /************************ Documentation ************************/
 
 /*
 
-Documentation is available at http://www.ejeliot.com/pages/2
+Documentation is available at https://www.ejeliot.com/pages/2
 
 */
 
@@ -77,7 +75,7 @@ class AudioPhpCaptcha
     /**
      * @param $sFlitePath
      */
-    public function SetFlitePath($sFlitePath)
+    public function SetFlitePath($sFlitePath): void
     {
         $this->sFlitePath = $sFlitePath;
     }
@@ -85,7 +83,7 @@ class AudioPhpCaptcha
     /**
      * @param $sAudioPath
      */
-    public function SetAudioPath($sAudioPath)
+    public function SetAudioPath($sAudioPath): void
     {
         $this->sAudioPath = $sAudioPath;
     }
@@ -97,7 +95,7 @@ class AudioPhpCaptcha
      */
     public function Mask($sText)
     {
-        $iLength = mb_strlen($sText);
+        $iLength = \mb_strlen($sText);
 
         // loop through characters in code and format
         $sFormattedText = '';
@@ -109,7 +107,7 @@ class AudioPhpCaptcha
                 // precede last character with "and"
                 $sFormattedText .= ' and ';
             }
-            $sFormattedText .= $sText[$i];
+            $sFormattedText .= $iValue;
         }
 
         $aPhrases = [
@@ -120,27 +118,27 @@ class AudioPhpCaptcha
             '%1$s letters: %2$s',
         ];
 
-        $iPhrase = array_rand($aPhrases);
+        $iPhrase = \array_rand($aPhrases);
 
-        return sprintf($aPhrases[$iPhrase], $iLength, $sFormattedText);
+        return \sprintf($aPhrases[$iPhrase], $iLength, $sFormattedText);
     }
 
-    public function Create()
+    public function Create(): void
     {
         $sText = $this->Mask($this->sCode);
-        $sFile = md5($this->sCode . time());
+        $sFile = \md5($this->sCode . \time());
 
         // create file with flite
-        shell_exec("$this->sFlitePath -t \"$sText\" -o $this->sAudioPath$sFile.wav");
+        \shell_exec("$this->sFlitePath -t \"$sText\" -o $this->sAudioPath$sFile.wav");
 
         // set headers
-        header('Content-type: audio/x-wav');
-        header("Content-Disposition: attachment;filename=$sFile.wav");
+        \header('Content-type: audio/x-wav');
+        \header("Content-Disposition: attachment;filename=$sFile.wav");
 
         // output to browser
         echo file_get_contents("$this->sAudioPath$sFile.wav");
 
         // delete temporary file
-        @unlink("$this->sAudioPath$sFile.wav");
+        @\unlink("$this->sAudioPath$sFile.wav");
     }
 }

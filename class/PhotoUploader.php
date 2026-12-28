@@ -13,16 +13,15 @@ namespace XoopsModules\Extgallery;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
+use Xmf\Request;
 use XoopsModules\Extgallery;
 
 /**
  * Class PhotoUploader
- * @package XoopsModules\Extgallery
  */
 class PhotoUploader
 {
@@ -66,9 +65,9 @@ class PhotoUploader
      */
     public function fetchPhoto($file)
     {
-        $jupart  = \Xmf\Request::getInt('jupart', 0, 'POST');
-        $jufinal = \Xmf\Request::getInt('jufinal', 1, 'POST');
-        $md5sums = isset($_POST['md5sum'][0]) ? $_POST['md5sum'][0] : null;
+        $jupart  = Request::getInt('jupart', 0, 'POST');
+        $jufinal = Request::getInt('jufinal', 1, 'POST');
+        $md5sums = $_POST['md5sum'][0] ?? null;
 
         if ('' == $this->uploadDir) {
             $this->abort('upload dir not defined');
@@ -76,13 +75,13 @@ class PhotoUploader
             return false;
         }
 
-        if (!is_dir($this->uploadDir)) {
+        if (!\is_dir($this->uploadDir)) {
             $this->abort('fail to open upload dir');
 
             return false;
         }
 
-        if (!is_writable($this->uploadDir)) {
+        if (!\is_writable($this->uploadDir)) {
             $this->abort('upload dir not writable');
 
             return false;
@@ -95,10 +94,10 @@ class PhotoUploader
         }
 
         $dstdir  = $this->uploadDir;
-        $dstname = $dstdir . '/juvar.' . session_id();
-        $tmpname = $dstdir . '/juvar.tmp' . session_id();
+        $dstname = $dstdir . '/juvar.' . \session_id();
+        $tmpname = $dstdir . '/juvar.tmp' . \session_id();
 
-        if (!move_uploaded_file($file['tmp_name'], $tmpname)) {
+        if (!\move_uploaded_file($file['tmp_name'], $tmpname)) {
             $this->abort('Unable to move uploaded file');
 
             return false;
@@ -106,45 +105,45 @@ class PhotoUploader
 
         if ($jupart) {
             // got a chunk of a multi-part upload
-            $len                       = filesize($tmpname);
+            $len                       = \filesize($tmpname);
             $_SESSION['juvar.tmpsize'] += $len;
             if ($len > 0) {
-                $src = fopen($tmpname, 'rb');
-                $dst = fopen($dstname, (1 == $jupart) ? 'wb' : 'ab');
+                $src = \fopen($tmpname, 'rb');
+                $dst = \fopen($dstname, (1 == $jupart) ? 'wb' : 'ab');
                 while ($len > 0) {
                     $rlen = ($len > 8192) ? 8192 : $len;
-                    $buf  = fread($src, $rlen);
+                    $buf  = \fread($src, $rlen);
                     if (!$buf) {
-                        fclose($src);
-                        fclose($dst);
-                        unlink($dstname);
+                        \fclose($src);
+                        \fclose($dst);
+                        \unlink($dstname);
                         $this->abort('read IO error');
 
                         return false;
                     }
-                    if (!fwrite($dst, $buf, $rlen)) {
-                        fclose($src);
-                        fclose($dst);
-                        unlink($dstname);
+                    if (!\fwrite($dst, $buf, $rlen)) {
+                        \fclose($src);
+                        \fclose($dst);
+                        \unlink($dstname);
                         $this->abort('write IO error');
 
                         return false;
                     }
                     $len -= $rlen;
                 }
-                fclose($src);
-                fclose($dst);
-                unlink($tmpname);
+                \fclose($src);
+                \fclose($dst);
+                \unlink($tmpname);
             }
             if ($jufinal) {
                 // This is the last chunk. Check total lenght and rename it to it's final name.
-                $dlen = filesize($dstname);
+                $dlen = \filesize($dstname);
                 if ($dlen != $_SESSION['juvar.tmpsize']) {
                     $this->abort('file size mismatch');
 
                     return false;
                 }
-                if ($this->checkMd5 && ($md5sums != md5_file($dstname))) {
+                if ($this->checkMd5 && ($md5sums != \md5_file($dstname))) {
                     $this->abort('MD5 checksum mismatch');
 
                     return false;
@@ -164,7 +163,7 @@ class PhotoUploader
             }
         } else {
             // Got a single file upload. Trivial.
-            if ($this->checkMd5 && $md5sums != md5_file($tmpname)) {
+            if ($this->checkMd5 && $md5sums != \md5_file($tmpname)) {
                 $this->abort('MD5 checksum mismatch');
 
                 return false;
@@ -192,13 +191,13 @@ class PhotoUploader
             return false;
         }
 
-        if (!rename($tmpDestination, $this->savedDestination)) {
+        if (!\rename($tmpDestination, $this->savedDestination)) {
             $this->abort('error renaming file');
 
             return false;
         }
 
-        @chmod($this->savedDestination, 0644);
+        @\chmod($this->savedDestination, 0644);
 
         return true;
     }
@@ -217,8 +216,8 @@ class PhotoUploader
         $imageExtensions = ['gif', 'jpg', 'jpeg', 'png'];
 
         // Check IE XSS before returning success
-        $ext       = mb_strtolower(mb_substr(mb_strrchr($this->savedDestination, '.'), 1));
-        $photoInfo = getimagesize($tmpDestination);
+        $ext       = \mb_strtolower(mb_substr(mb_strrchr($this->savedDestination, '.'), 1));
+        $photoInfo = \getimagesize($tmpDestination);
         if (false === $photoInfo || $imageExtensions[(int)$photoInfo[2]] != $ext) {
             $this->abort('Suspicious image upload refused');
 
@@ -263,7 +262,7 @@ class PhotoUploader
             return true;
         }
 
-        if (filesize($file) > $this->maxFileSize) {
+        if (\filesize($file) > $this->maxFileSize) {
             return false;
         }
 
@@ -315,7 +314,7 @@ class PhotoUploader
     {
         //  $allowedMimeTypes = array(IMAGETYPE_GIF, IMAGETYPE_JPEG, IMAGETYPE_JPG, IMAGETYPE_PNG);
         $allowedMimeTypes = ['image/gif', 'image/jpg', 'image/jpeg', 'image/pjpeg', 'image/png', 'image/x-png'];
-        if (!in_array($photoInfo['mime'], $allowedMimeTypes, true)) {
+        if (!\in_array($photoInfo['mime'], $allowedMimeTypes, true)) {
             return false;
         }
 
@@ -325,7 +324,7 @@ class PhotoUploader
     /**
      * @param string $msg
      */
-    public function abort($msg = '')
+    public function abort($msg = ''): void
     {
         // remove all uploaded files of *this* request
         if (isset($_FILES)) {

@@ -13,24 +13,17 @@ namespace XoopsModules\Extgallery;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
-use XoopsModules\Extgallery;
-
-// defined('XOOPS_ROOT_PATH') || die('Restricted access');
 
 /**
  * Class Extgallery\PublicRatingHandler
  */
-class PublicRatingHandler extends Extgallery\PersistableObjectHandler
+class PublicRatingHandler extends PersistableObjectHandler
 {
-    /**
-     * @param \XoopsDatabase|null $db
-     */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         parent::__construct($db, 'extgallery_publicrating', 'PublicRating', 'rating_id');
     }
@@ -43,14 +36,15 @@ class PublicRatingHandler extends Extgallery\PersistableObjectHandler
      */
     public function rate($photoId, $rating)
     {
+        $helper = Helper::getInstance();
         /** @var Extgallery\PublicPhotoHandler $photoHandler */
-        $photoHandler = $helper->getHandler('Publicphoto', 'extgallery');
+        $photoHandler = $helper->getHandler('PublicPhoto');
 
-        $userId = is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
+        $userId = \is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
         $rate   = $this->create();
-        $rate->assignVar('photo_id', $photoId);
-        $rate->assignVar('uid', $userId);
-        $rate->assignVar('rating_rate', $rating);
+        $rate->setVar('photo_id', $photoId);
+        $rate->setVar('uid', $userId);
+        $rate->setVar('rating_rate', $rating);
 
         if ($this->hasRated($rate)) {
             return false;
@@ -59,6 +53,8 @@ class PublicRatingHandler extends Extgallery\PersistableObjectHandler
         if (!$this->insert($rate, true)) {
             return false;
         }
+
+        $_SESSION['extgallery_rated'][(int)$photoId] = true;
 
         return $photoHandler->updateNbRating($photoId);
     }
@@ -73,19 +69,23 @@ class PublicRatingHandler extends Extgallery\PersistableObjectHandler
         $criteria = new \Criteria('photo_id', $photoId);
         $avg      = $this->getAvg($criteria, 'rating_rate');
 
-        return round($avg);
+//        \Xmf\Debug::dump($avg, $criteria,$photoId);
+
+        return \round((float)$avg);
     }
 
     /**
      * @param $rate
      *
      * @return bool
+     * @noinspection UnusedFunctionResultInspection
+     * @noinspection UnusedFunctionResultInspection
      */
-    public function hasRated(&$rate)
+    public function hasRated($rate)
     {
         // If the user is annonymous
-        if (0 == $rate->getVar('uid')) {
-            return false;
+        if (0 === (int)$rate->getVar('uid')) {
+            return isset($_SESSION['extgallery_rated'][(int)$rate->getVar('photo_id')]);
         }
 
         $criteria = new \CriteriaCompo();
