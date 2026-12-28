@@ -3,3 +3,8 @@
 \#*
 *.bak
 .idea/
+
+# private folders
+00/
+01/
+02/
