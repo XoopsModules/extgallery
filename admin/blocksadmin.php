@@ -520,7 +520,7 @@ if ($GLOBALS['xoopsUser']->isAdmin($xoopsModule->mid())) {
                 }
             }
         }
-        $sql = sprintf('DELETE FROM `%s` WHERE gperm_itemid = %u', $GLOBALS['xoopsDB']->prefix('group_permission'), $bid);
+        $sql = sprintf("DELETE FROM `%s` WHERE gperm_modid = 1 AND gperm_name = 'block_read' AND gperm_itemid = %u", $GLOBALS['xoopsDB']->prefix('group_permission'), $bid);
         $GLOBALS['xoopsDB']->query($sql);
         if (!empty($groups)) {
             foreach ($groups as $grp) {
@@ -562,7 +562,7 @@ if ($GLOBALS['xoopsUser']->isAdmin($xoopsModule->mid())) {
                     }
                 }
             }
-            $sql = sprintf('DELETE FROM `%s` WHERE gperm_itemid = %u', $GLOBALS['xoopsDB']->prefix('group_permission'), $bid[$i]);
+            $sql = sprintf("DELETE FROM `%s` WHERE gperm_modid = 1 AND gperm_name = 'block_read' AND gperm_itemid = %u", $GLOBALS['xoopsDB']->prefix('group_permission'), $bid[$i]);
             $GLOBALS['xoopsDB']->query($sql);
             if (!empty($groups[$i])) {
                 foreach ($groups[$i] as $grp) {
@@ -573,6 +573,10 @@ if ($GLOBALS['xoopsUser']->isAdmin($xoopsModule->mid())) {
         }
         redirect_header($_SERVER['SCRIPT_NAME'], 1, constant('_CO_EXTGALLERY_UPDATE_SUCCESS'));
     }
+    if (in_array($op, ['edit_ok', 'clone_ok'], true) && ('POST' !== Request::getMethod() || !$GLOBALS['xoopsSecurity']->check())) {
+        redirect_header('blocksadmin.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()) ?: _NOPERM);
+    }
+
     if ('clone' === $op) {
         cloneBlock($bid);
     }

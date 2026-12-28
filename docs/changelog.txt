@@ -11,6 +11,7 @@
 - removed: e-cards (their table stays), upload with Java, 12 script galleries and their settings, links to old bookmark services
 - new: permissions page for all albums or one album, with the tables of XMF; administrators of the module have every right
 - improved: some weaker areas are hardened
+- fix: saving a block in the administration of the module keeps the permissions of other modules
 - changed: pictures that not everybody may see, and all originals, are in xoops_data/extgallery; the update moves them
 - update: settings, blocks, watermark and old addresses are taken over; files of version 1 are deleted
 - requires PHP 8.2

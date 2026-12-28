@@ -32,8 +32,10 @@ $moduleWorkspace->header();
 
 $moduleWorkspace->navigation($adminObject, basename(__FILE__));
 
+$token = $GLOBALS['xoopsSecurity']->getTokenHTML();
 echo <<<EOF
     <form method="post" class="form-inline">
+    {$token}
     <div class="form-group">
     <input name="show" class="btn btn-default" type="submit" value="Show SQL">
     </div>
@@ -63,6 +65,7 @@ $op        = !empty($opMigrate) ? 'migrate' : $op;
 $op        = !empty($opSchema) ? 'schema' : $op;
 
 $message = '';
+$allowed = in_array($op, ['migrate', 'confirmwrite'], true) && 'POST' === Request::getMethod() && $GLOBALS['xoopsSecurity']->check();
 
 switch ($op) {
     case 'show':
@@ -77,6 +80,10 @@ switch ($op) {
         }
         break;
     case 'migrate':
+        if (!$allowed) {
+            $message = implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()) ?: _NOPERM;
+            break;
+        }
         $migrator->synchronizeSchema();
         $message = constant('_CO_EXTGALLERY_MIGRATE_OK');
         break;
@@ -84,7 +91,7 @@ switch ($op) {
         xoops_confirm(['op' => 'confirmwrite'], 'migrate.php', constant('_CO_EXTGALLERY_MIGRATE_WARNING'), constant('_CO_EXTGALLERY_CONFIRM'));
         break;
     case 'confirmwrite':
-        if ($GLOBALS['xoopsSecurity']->check()) {
+        if ($allowed) {
             $migrator->saveCurrentSchema();
 
             $message = constant('_CO_EXTGALLERY_MIGRATE_SCHEMA_OK');
