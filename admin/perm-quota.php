@@ -1,253 +1,100 @@
-<?php
-/**
- * ExtGallery Admin settings
- * Manage admin pages
- *
+<?php declare(strict_types=1);
+
+/*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
  * which is considered copyrighted (c) material of the original comment or credit authors.
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- *
- * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
  */
 
-use XoopsModules\Extgallery;
+/**
+ * The rights of the groups: all albums, or one album with all its rights
+ *
+ * @copyright 2000-2026 XOOPS Project (https://xoops.org)
+ * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ */
+
+use Xmf\Permissions\CapabilityDefinition;
+use Xmf\Permissions\PermissionPage;
+use Xmf\Permissions\PermissionSection;
+use Xmf\Request;
+use XoopsModules\Extgallery\PublicPermHandler;
 
 require_once __DIR__ . '/admin_header.php';
-//require_once dirname(__DIR__) . '/class/grouppermform.php';
 
-if (\Xmf\Request::hasVar('step', 'POST')) {
-    $step = $_POST['step'];
-} else {
-    $step = 'default';
+$moduleId = (int)$helper->getModule()->getVar('mid');
+$nodes    = [];
+foreach ($helper->getHandler('PublicCategory')->getTree() as $album) {
+    $nodes[(int)$album->getVar('cat_id')] = [(int)$album->getVar('cat_pid'), (string)$album->getVar('cat_name', 'n')];
 }
+[$albums, $depths] = PermissionSection::tree($nodes);
+$chosen            = Request::getInt('album', 0, 'GET');
+$chosen            = isset($albums[$chosen]) ? $chosen : 0;
 
-if (\Xmf\Request::hasVar('op', 'GET')) {
-    $op = $_GET['op'];
+$rights = [
+    new CapabilityDefinition('public_access', _AM_EXTGALLERY_PERM_VIEW, _AM_EXTGALLERY_PERM_VIEW_DESC),
+    new CapabilityDefinition('public_displayed', _AM_EXTGALLERY_PERM_LISTED, _AM_EXTGALLERY_PERM_LISTED_DESC),
+    new CapabilityDefinition('public_rate', _AM_EXTGALLERY_PERM_RATE, _AM_EXTGALLERY_PERM_RATE_DESC),
+    new CapabilityDefinition('public_download', _AM_EXTGALLERY_PERM_DOWNLOAD, _AM_EXTGALLERY_PERM_DOWNLOAD_DESC),
+    new CapabilityDefinition('public_download_original', _AM_EXTGALLERY_PERM_ORIGINAL, _AM_EXTGALLERY_PERM_ORIGINAL_DESC),
+    new CapabilityDefinition('public_upload', _AM_EXTGALLERY_PERM_UPLOAD, _AM_EXTGALLERY_PERM_UPLOAD_DESC),
+    new CapabilityDefinition('public_autoapprove', _AM_EXTGALLERY_PERM_AUTOAPPROVE, _AM_EXTGALLERY_PERM_AUTOAPPROVE_DESC),
+];
+if ($chosen) {
+    $sections = [new PermissionSection('album', $albums[$chosen], $rights, [$chosen => $albums[$chosen]], _AM_EXTGALLERY_PERM_ONE_DESC)];
 } else {
-    $op = 'default';
+    $preset = [];
+    foreach ($rights as $right) {
+        $preset[PublicPermHandler::RIGHTS[$right->name]] = $right->label;
+    }
+    $sections = [
+        new PermissionSection('albums', _AM_EXTGALLERY_PERM_ALBUMS, $rights, $albums, _AM_EXTGALLERY_PERM_ALL_DESC, $depths),
+        new PermissionSection('preset', _AM_EXTGALLERY_PERM_NEW, [new CapabilityDefinition('extgallery_public_mask', _AM_EXTGALLERY_PERM_NEW)], $preset, _AM_EXTGALLERY_PERM_NEW_DESC),
+    ];
 }
+$page = new PermissionPage($moduleId, $sections, ['no_items' => _AM_EXTGALLERY_PERM_NO_ALBUM], action: 'perm-quota.php' . ($chosen ? '?album=' . $chosen : ''));
+$page->handle();
 
-$module_id = $xoopsModule->getVar('mid');
+// saving leads back to this page: now the pictures move to where the new rights want them
+$helper->getHandler('PublicPhoto')->settleAll();
 
-switch ($step) {
-    case 'enreg':
-        /** @var \XoopsGroupPermHandler $grouppermHandler */
-        $grouppermHandler = xoops_getHandler('groupperm');
-        if ('public' === $_POST['type']) {
-            // Delete old public mask
-            $criteria = new \CriteriaCompo();
-            $criteria->add(new \Criteria('gperm_name', 'extgallery_public_mask'));
-            $criteria->add(new \Criteria('gperm_modid', $module_id));
-            $grouppermHandler->deleteAll($criteria);
+// other groups that administer the module; the webmasters are marked in the table itself
+$admins = array_intersect_key(
+    xoops_getHandler('member')->getGroupList(),
+    array_flip(array_diff(PublicPermHandler::getInstance()->adminGroups($moduleId), [(int)XOOPS_GROUP_ADMIN]))
+);
+$escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
-            foreach ($_POST['perms']['extgallery_public_mask']['group'] as $groupId => $perms) {
-                foreach (array_keys($perms) as $perm) {
-                    $grouppermHandler->addRight('extgallery_public_mask', $perm, $groupId, $module_id);
+$moduleWorkspace->header();
+$moduleWorkspace->navigation($adminObject, basename(__FILE__));
+if ($admins) {
+    echo '<p>' . $escape(sprintf(_AM_EXTGALLERY_PERM_ADMINS, html_entity_decode(implode(', ', $admins), ENT_QUOTES | ENT_HTML5, 'UTF-8'))) . '</p>';
+}
+if ($albums) {
+    echo '<form method="get" action="perm-quota.php" style="margin-block-end:12px"><label>' . $escape(_AM_EXTGALLERY_PERM_SELECT)
+         . ' <select name="album" onchange="this.form.submit()"><option value="0">' . $escape(_AM_EXTGALLERY_PERM_ALL) . '</option>';
+    foreach ($albums as $id => $name) {
+        echo '<option value="' . $id . '"' . ($id === $chosen ? ' selected' : '') . '>' . str_repeat('– ', $depths[$id]) . $escape($name) . '</option>';
+    }
+    echo '</select></label> <noscript><button type="submit">' . $escape(_GO) . '</button></noscript></form>';
+}
+if ($chosen) {
+    // The table of one album starts with the groups as rows. The page remembers it when somebody swaps it.
+    echo <<<HTML
+        <script>
+            try {
+                const key = 'xmfwb:xmfwb-{$moduleId}';
+                const layout = JSON.parse(localStorage.getItem(key) || '{}') || {};
+                if (layout.album?.flipped === undefined) {
+                    layout.album = {...layout.album, flipped: true};
+                    localStorage.setItem(key, JSON.stringify(layout));
                 }
-            }
-        }
-
-        redirect_header('perm-quota.php', 3, _AM_EXTGALLERY_PERM_MASK_UPDATED);
-
-        break;
-    case 'default':
-    default:
-
-        $permArray       = require_once XOOPS_ROOT_PATH . '/modules/extgallery/include/perm.php';
-        $modulePermArray = $permArray['modulePerm'];
-        $pluginPermArray = $permArray['pluginPerm'];
-
-        xoops_cp_header();
-        ob_end_flush();
-        /** @var \XoopsMemberHandler $memberHandler */
-        $memberHandler = xoops_getHandler('member');
-        /** @var \XoopsGroupPermHandler $grouppermHandler */
-        $grouppermHandler = xoops_getHandler('groupperm');
-        /** @var Extgallery\PluginHandler $pluginHandler */
-        $pluginHandler = Extgallery\Helper::getInstance()->getHandler('Plugin');
-
-        $pluginHandler->includeLangFile();
-
-        // Retriving the group list
-        $glist = $memberHandler->getGroupList();
-
-        /**
-         * @param $array
-         * @param $v
-         *
-         * @return string
-         */
-        function getChecked($array, $v)
-        {
-            if (in_array($v, $array, true)) {
-                return ' checked';
-            }
-
-            return '';
-        }
-
-        echo '<script type="text/javascript" src="../assets/js/admin.js"></script>';
-
-        $nbPerm = count($modulePermArray);
-        $nbPerm += count($pluginPermArray) + 1;
-
-        echo '<fieldset><legend style="font-weight:bold; color:#990000;">' . _AM_EXTGALLERY_SELECT_PERM . '</legend>';
-        echo '<p>' . _AM_EXTGALLERY_SELECT_PERM_DESC . '</p><br>';
-        echo "<form name='opform' id='opform' action='perm-quota.php' method='GET'>\n
-        <select size='1'onchange=\"document.forms.opform.submit()\" name='op' id='op'>\n
-        <option value=''></option>\n";
-
-        foreach ($modulePermArray as $perm) {
-            if ($op == $perm['name']) {
-                echo "<option value='" . $perm['name'] . '\' selected>' . constant($perm['title']) . "</option>\n";
-            } else {
-                echo "<option value='" . $perm['name'] . '\'>' . constant($perm['title']) . "</option>\n";
-            }
-        }
-
-        foreach ($pluginPermArray as $perm) {
-            if ($op == $perm['name']) {
-                echo "<option value='" . $perm['name'] . '\' selected>' . constant($perm['title']) . "</option>\n";
-            } else {
-                echo "<option value='" . $perm['name'] . '\'>' . constant($perm['title']) . "</option>\n";
-            }
-        }
-
-        echo "</select>\n
-        </form>\n<br>\n";
-        echo '</fieldset><br>';
-
-        // Retriving category list for Group perm form
-        /** @var Extgallery\PublicCategoryHandler $catHandler */
-        $catHandler = Extgallery\Helper::getInstance()->getHandler('PublicCategory');
-        $cats       = $catHandler->getTree();
-
-        foreach ($modulePermArray as $perm) {
-            if ($op != $perm['name']) {
-                continue;
-            }
-
-            $form = new Extgallery\GroupPermForm(constant($perm['title']), $module_id, $perm['name'], constant($perm['desc']), 'admin/perm-quota.php');
-            foreach ($cats as $cat) {
-                $form->addItem($cat->getVar('cat_id'), $cat->getVar('cat_name'), $cat->getVar('cat_pid'));
-            }
-
-            echo '<fieldset id="'
-                 . $perm['name']
-                 . 'Bookmark"><legend><a href="#'
-                 . $perm['name']
-                 . 'Bookmark" style="font-weight:bold; color:#990000;" onClick="toggle(\''
-                 . $perm['name']
-                 . '\'); toggleIcon(\''
-                 . $perm['name']
-                 . 'Icon\');"><img id="'
-                 . $perm['name']
-                 . 'Icon" src="../assets/images/minus.gif">&nbsp;'
-                 . constant($perm['title'])
-                 . '</a></legend><div id="'
-                 . $perm['name']
-                 . '">';
-            echo '<fieldset><legend style="font-weight:bold; color:#0A3760;">' . _AM_EXTGALLERY_INFORMATION . '</legend>';
-            echo constant($perm['info']);
-            echo '</fieldset>';
-            echo $form->render() . '<br>';
-            echo '</div></fieldset><br>';
-
-            break;
-        }
-
-        foreach ($pluginPermArray as $perm) {
-            if ($op != $perm['name']) {
-                continue;
-            }
-
-            $form = new Extgallery\GroupPermForm(constant($perm['title']), $module_id, $perm['name'], constant($perm['desc']), 'admin/perm-quota.php');
-            foreach ($cats as $cat) {
-                $form->addItem($cat->getVar('cat_id'), $cat->getVar('cat_name'), $cat->getVar('cat_pid'));
-            }
-
-            echo '<fieldset id="'
-                 . $perm['name']
-                 . 'Bookmark"><legend><a href="#'
-                 . $perm['name']
-                 . 'Bookmark" style="font-weight:bold; color:#990000;" onClick="toggle(\''
-                 . $perm['name']
-                 . '\'); toggleIcon(\''
-                 . $perm['name']
-                 . 'Icon\');"><img id="'
-                 . $perm['name']
-                 . 'Icon" src="../assets/images/minus.gif">&nbsp;'
-                 . constant($perm['title'])
-                 . '</a></legend><div id="'
-                 . $perm['name']
-                 . '">';
-            echo '<fieldset><legend style="font-weight:bold; color:#0A3760;">' . _AM_EXTGALLERY_INFORMATION . '</legend>';
-            echo constant($perm['info']);
-            echo '</fieldset>';
-            echo $form->render() . '<br>';
-            echo '</div></fieldset><br>';
-
-            break;
-        }
-
-        /**
-         * Public category permission mask
-         */
-        echo '<fieldset id="defaultBookmark"><legend><a href="#defaultBookmark" style="font-weight:bold; color:#990000;" onClick="toggle(\'default\'); toggleIcon(\'defaultIcon\');"><img id="defaultIcon" src="../assets/images/minus.gif">&nbsp;'
-             . _AM_EXTGALLERY_PUBLIC_PERM_MASK
-             . '</a></legend><div id="default">';
-        echo '<fieldset><legend style="font-weight:bold; color:#0A3760;">' . _AM_EXTGALLERY_INFORMATION . '</legend>';
-        echo _AM_EXTGALLERY_PUBLIC_PERM_MASK_INFO;
-        echo '</fieldset><br>';
-        echo '<table class="outer" style="width:100%;">';
-        echo '<form method="post" action="perm-quota.php">';
-        echo '<tr>';
-        echo '<th colspan="' . $nbPerm . '" style="text-align:center;">' . _AM_EXTGALLERY_PUBLIC_PERM_MASK . '</th>';
-        echo '</tr>';
-        echo '<tr>';
-        echo '<td class="head">' . _AM_EXTGALLERY_GROUP_NAME . '</td>';
-
-        foreach ($modulePermArray as $perm) {
-            echo '<td class="head" style="text-align:center;">' . constant($perm['maskTitle']) . '</td>';
-        }
-
-        foreach ($pluginPermArray as $perm) {
-            echo '<td class="head" style="text-align:center;">' . constant($perm['maskTitle']) . '</td>';
-        }
-
-        echo '</tr>';
-        $i = 0;
-        foreach ($glist as $k => $v) {
-            $style = (0 == ++$i % 2) ? 'odd' : 'even';
-            echo '<tr>';
-            echo '<td class="' . $style . '">' . $v . '</td>';
-
-            foreach ($modulePermArray as $perm) {
-                $permAccessGroup = $grouppermHandler->getGroupIds('extgallery_public_mask', $perm['maskId'], $module_id);
-                echo '<td class="' . $style . '" style="text-align:center;"><input name="perms[extgallery_public_mask][group][' . $k . '][' . $perm['maskId'] . ']" type="checkbox"' . getChecked($permAccessGroup, $k) . '></td>';
-            }
-
-            foreach ($pluginPermArray as $perm) {
-                $permAccessGroup = $grouppermHandler->getGroupIds('extgallery_public_mask', $perm['maskId'], $module_id);
-                echo '<td class="' . $style . '" style="text-align:center;"><input name="perms[extgallery_public_mask][group][' . $k . '][' . $perm['maskId'] . ']" type="checkbox"' . getChecked($permAccessGroup, $k) . '></td>';
-            }
-
-            echo '</tr>';
-        }
-        echo '<input type="hidden" name="type" value="public">';
-        echo '<input type="hidden" name="step" value="enreg">';
-        echo '<tr><td colspan="' . $nbPerm . '" style="text-align:center;" class="head"><input type="submit" value="' . _SUBMIT . '"></td></tr></form>';
-        echo '</table><br>';
-
-        echo '</div></fieldset><br>';
-
-        xoops_cp_footer();
-
-        break;
+            } catch { /* the browser keeps nothing: the rights are the rows then */ }
+        </script>
+        HTML;
 }
+echo $page->render();
+require_once __DIR__ . '/admin_footer.php';

@@ -1,4 +1,5 @@
-<?php
+<?php declare(strict_types=1);
+
 /**
  * ExtGallery Admin settings
  * Manage admin pages
@@ -11,21 +12,29 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
-use XoopsModules\Extgallery;
+use Xmf\Module\Admin;
+use XoopsModules\Extgallery\Helper;
 
-//require_once  dirname(__DIR__) . '/include/common.php';
-/** @var Extgallery\Helper $helper */
-$helper = Extgallery\Helper::getInstance();
+include \dirname(__DIR__) . '/preloads/autoloader.php';
 
-$pathIcon32 = \Xmf\Module\Admin::menuIconPath('');
-if (is_object($helper->getModule())) {
-    $pathModIcon32 = $helper->getModule()->getInfo('modicons32');
-}
+$moduleDirName      = \basename(\dirname(__DIR__));
+$moduleDirNameUpper = \mb_strtoupper($moduleDirName);
+
+//require_once  \dirname(__DIR__) . '/include/common.php';
+/** @var Helper $helper */
+$helper = Helper::getInstance();
+$helper->loadLanguage('common');
+$helper->loadLanguage('feedback');
+$helper->loadLanguage('modinfo');
+
+$pathIcon32 = Admin::menuIconPath('');
+//if (is_object($helper->getModule())) {
+//    $pathModIcon32 = $helper->getModule()->getInfo('modicons32');
+//}
 
 $adminmenu[] = [
     'title' => _MI_EXTGALLERY_INDEX,
@@ -51,31 +60,14 @@ $adminmenu[] = [
     'icon'  => $pathIcon32 . '/permissions.png',
 ];
 
+// Blocks Admin
 $adminmenu[] = [
-    'title' => _MI_EXTGALLERY_WATERMARK_BORDER,
-    'link'  => 'admin/watermark-border.php',
-    'icon'  => $pathIcon32 . '/watermark.png',
+    'title' => constant('_CO_EXTGALLERY_BLOCKS'),
+    'link'  => 'admin/blocksadmin.php',
+    'icon'  => $pathIcon32 . '/block.png',
 ];
 
-$adminmenu[] = [
-    'title' => _MI_EXTGALLERY_SLIDESHOW,
-    'link'  => 'admin/slideshow.php',
-    'icon'  => $pathIcon32 . '/slideshow.png',
-];
-if (is_object($helper->getModule())) {
-    $adminmenu[] = [
-        'title' => _MI_EXTGALLERY_EXTENSION,
-        'link'  => 'admin/extension.php',
-        'icon'  => $pathModIcon32 . '/extension.png',
-    ];
-}
-$adminmenu[] = [
-    'title' => _MI_EXTGALLERY_ALBUM,
-    'link'  => 'admin/album.php',
-    'icon'  => $pathIcon32 . '/album.png',
-];
-
-if ($helper->getConfig('displayDeveloperTools')) {
+if (is_object($helper->getModule()) && $helper->getConfig('displayDeveloperTools')) {
     $adminmenu[] = [
         'title' => _MI_EXTGALLERY_ADMENU_MIGRATE,
         'link'  => 'admin/migrate.php',

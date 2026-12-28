@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -10,17 +10,20 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)
- * @license      GNU GPL 2 or later (http://www.gnu.org/licenses/gpl-2.0.html)
- * @package      extGallery
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
+ * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since        1.12
  * @author       XOOPS Development Team
  */
-require_once __DIR__ . '/admin_header.php';
-xoops_cp_header();
 
-$adminObject->displayNavigation(basename(__FILE__));
-$adminObject::setPaypal('xoopsfoundation@gmail.com');
-$adminObject->displayAbout(false);
+use Xmf\Module\Admin;
+
+/** @var Admin $adminObject */
+require_once __DIR__ . '/admin_header.php';
+$moduleWorkspace->header();
+
+$moduleWorkspace->navigation($adminObject, basename(__FILE__));
+Admin::setPaypal('xoopsfoundation@gmail.com');
+echo \Xoops\ModuleTools\Admin\Workspace::moduleAbout($GLOBALS['xoopsModule'], 'xoopsfoundation@gmail.com');
 
 require_once __DIR__ . '/admin_footer.php';

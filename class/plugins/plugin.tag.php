@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 use XoopsModules\Extgallery;
 
@@ -22,7 +22,7 @@ function extgallery_tag_iteminfo(&$items)
 
     /** @var Extgallery\PublicPhotoHandler $itemHandler */
     $itemHandler = Extgallery\Helper::getInstance()->getHandler('PublicPhoto');
-    $items_obj   = $itemHandler->getObjects(new \Criteria('photo_id', '(' . implode(', ', $items_id) . ')', 'IN'), true);
+    $items_obj   = $itemHandler->getObjects(new \Criteria('photo_id', $items_id, 'IN'), true);
 
     foreach (array_keys($items) as $cat_id) {
         foreach (array_keys($items[$cat_id]) as $item_id) {
@@ -47,37 +47,15 @@ function extgallery_tag_iteminfo(&$items)
 /**
  * @param $mid
  */
-function extgallery_tag_synchronization($mid)
+function extgallery_tag_synchronization($mid): void
 {
-    global $XoopsDB;
-    /** @var Extgallery\PublicPhotoHandler $itemHandler */
-    $itemHandler = Extgallery\Helper::getInstance()->getHandler('PublicPhoto');
-    /** @var \XoopsModules\Tag\LinkHandler $linkHandler */
-    $linkHandler = \XoopsModules\Tag\Helper::getInstance()->getHandler('Link'); //@var \XoopsModules\Tag\Handler $tagHandler
+    $db         = $GLOBALS['xoopsDB'];
+    $linkTable  = $db->prefix('tag_link');
+    $photoTable = $db->prefix('extgallery_publicphoto');
+    $moduleId   = (int) $mid;
 
-    /* clear tag-item links */
-    if (version_compare(mysqli_get_server_info($XoopsDB->conn), '4.1.0', 'ge')) :
-        $sql = "    DELETE FROM {$linkHandler->table}"
-               . '    WHERE '
-               . "        tag_modid = {$mid}"
-               . '        AND '
-               . '        ( tag_itemid NOT IN '
-               . "            ( SELECT DISTINCT {$itemHandler->keyName} "
-               . "                FROM {$itemHandler->table} "
-               . "                WHERE {$itemHandler->table}.photo_approved > 0"
-               . '            ) '
-               . '        )';
-    else :
-        $sql = "    DELETE {$linkHandler->table} FROM {$linkHandler->table}"
-               . "    LEFT JOIN {$itemHandler->table} AS aa ON {$linkHandler->table}.tag_itemid = aa.{$itemHandler->keyName} "
-               . '    WHERE '
-               . "        tag_modid = {$mid}"
-               . '        AND '
-               . "        ( aa.{$itemHandler->keyName} IS NULL"
-               . '            OR aa.photo_approved < 1'
-               . '        )';
-    endif;
-    if (!$result = $linkHandler->db->queryF($sql)) {
-        //xoops_error($linkHandler->db->error());
-    }
+    $sql = "DELETE FROM {$linkTable}"
+           . " WHERE tag_modid = {$moduleId}"
+           . " AND tag_itemid NOT IN (SELECT photo_id FROM {$photoTable} WHERE photo_approved > 0)";
+    $db->exec($sql);
 }

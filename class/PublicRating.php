@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extgallery;
 
@@ -13,21 +13,23 @@ namespace XoopsModules\Extgallery;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
 use XoopsModules\Extgallery;
-
-// defined('XOOPS_ROOT_PATH') || die('Restricted access');
+use XoopsObject;
 
 /**
  * Class Extgallery\PublicRating
  */
-class PublicRating extends \XoopsObject
+class PublicRating extends XoopsObject
 {
-    public $externalKey = [];
+    private $rating_id;
+    private $photo_id;
+    private $uid;
+    private $rating_rate;
+    public  $externalKey = [];
 
     /**
      * Extgallery\PublicRating constructor.
@@ -35,10 +37,10 @@ class PublicRating extends \XoopsObject
     public function __construct()
     {
         parent::__construct();
-        $this->initVar('rating_id', XOBJ_DTYPE_INT, 0, false);
-        $this->initVar('photo_id', XOBJ_DTYPE_INT, 0, false);
-        $this->initVar('uid', XOBJ_DTYPE_INT, 0, false);
-        $this->initVar('rating_rate', XOBJ_DTYPE_INT, 0, false);
+        $this->initVar('rating_id', \XOBJ_DTYPE_INT, 0, false);
+        $this->initVar('photo_id', \XOBJ_DTYPE_INT, 0, false);
+        $this->initVar('uid', \XOBJ_DTYPE_INT, 0, false);
+        $this->initVar('rating_rate', \XOBJ_DTYPE_INT, 0, false);
 
         $this->externalKey['photo_id'] = [
             'className'      => 'PublicPhoto',

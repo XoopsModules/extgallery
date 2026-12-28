@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extgallery;
 
@@ -13,14 +13,12 @@ namespace XoopsModules\Extgallery;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
+use XoopsDatabase;
 use XoopsModules\Extgallery;
-
-// defined('XOOPS_ROOT_PATH') || die('Restricted access');
 
 /**
  * Class Extgallery\PluginHandler
@@ -29,9 +27,8 @@ class PluginHandler
 {
     /**
      * Extgallery\PluginHandler constructor.
-     * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?XoopsDatabase $db = null)
     {
     }
 
@@ -39,25 +36,26 @@ class PluginHandler
      * @param $event
      * @param $param
      */
-    public function triggerEvent($event, &$param)
+    public function triggerEvent($event, &$param): void
     {
-        require_once XOOPS_ROOT_PATH . '/modules/extgallery/plugin/plugin.php';
+        require XOOPS_ROOT_PATH . '/modules/extgallery/plugin/plugin.php';
+        if (\is_iterable($extgalleryPlugin)) {
+            foreach ($extgalleryPlugin as $plugin => $status) {
+                if (!$status) {
+                    continue;
+                }
 
-        foreach ($extgalleryPlugin as $plugin => $status) {
-            if (!$status) {
-                continue;
+                //            require_once XOOPS_ROOT_PATH . "/modules/extgallery/plugin/$plugin/$plugin.php";
+
+                $class = 'Extgallery' . \ucfirst($plugin);
+
+                $pluginObj = new $class();
+                $pluginObj->$event($param);
             }
-
-            //            require_once XOOPS_ROOT_PATH . "/modules/extgallery/plugin/$plugin/$plugin.php";
-
-            $class = 'Extgallery' . ucfirst($plugin);
-
-            $pluginObj = new $class();
-            $pluginObj->$event($param);
         }
     }
 
-    public function includeLangFile()
+    public function includeLangFile(): void
     {
         require_once XOOPS_ROOT_PATH . '/modules/extgallery/plugin/plugin.php';
 

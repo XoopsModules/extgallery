@@ -1,0 +1,110 @@
+-
+    gperm_groupid: '1'
+    gperm_itemid: '128'
+    gperm_modid: '1827'
+    gperm_name: extgallery_public_mask
+-
+    gperm_groupid: '1'
+    gperm_itemid: '64'
+    gperm_modid: '1827'
+    gperm_name: extgallery_public_mask
+-
+    gperm_groupid: '1'
+    gperm_itemid: '32'
+    gperm_modid: '1827'
+    gperm_name: extgallery_public_mask
+-
+    gperm_groupid: '1'
+    gperm_itemid: '16'
+    gperm_modid: '1827'
+    gperm_name: extgallery_public_mask
+-
+    gperm_groupid: '1'
+    gperm_itemid: '8'
+    gperm_modid: '1827'
+    gperm_name: extgallery_public_mask
+-
+    gperm_groupid: '1'
+    gperm_itemid: '4'
+    gperm_modid: '1827'
+    gperm_name: extgallery_public_mask
+-
+    gperm_groupid: '1'
+    gperm_itemid: '2'
+    gperm_modid: '1827'
+    gperm_name: extgallery_public_mask
+-
+    gperm_groupid: '1'
+    gperm_itemid: '1'
+    gperm_modid: '1827'
+    gperm_name: extgallery_public_mask
+-
+    gperm_groupid: '1'
+    gperm_itemid: '1'
+    gperm_modid: '1827'
+    gperm_name: public_access
+-
+    gperm_groupid: '1'
+    gperm_itemid: '2'
+    gperm_modid: '1827'
+    gperm_name: public_access
+-
+    gperm_groupid: '1'
+    gperm_itemid: '1'
+    gperm_modid: '1827'
+    gperm_name: public_autoapprove
+-
+    gperm_groupid: '1'
+    gperm_itemid: '2'
+    gperm_modid: '1827'
+    gperm_name: public_autoapprove
+-
+    gperm_groupid: '1'
+    gperm_itemid: '1'
+    gperm_modid: '1827'
+    gperm_name: public_displayed
+-
+    gperm_groupid: '1'
+    gperm_itemid: '2'
+    gperm_modid: '1827'
+    gperm_name: public_displayed
+-
+    gperm_groupid: '1'
+    gperm_itemid: '2'
+    gperm_modid: '1827'
+    gperm_name: public_download
+-
+    gperm_groupid: '1'
+    gperm_itemid: '1'
+    gperm_modid: '1827'
+    gperm_name: public_download
+-
+    gperm_groupid: '2'
+    gperm_itemid: '1'
+    gperm_modid: '1827'
+    gperm_name: public_rate
+-
+    gperm_groupid: '2'
+    gperm_itemid: '2'
+    gperm_modid: '1827'
+    gperm_name: public_rate
+-
+    gperm_groupid: '1'
+    gperm_itemid: '1'
+    gperm_modid: '1827'
+    gperm_name: public_rate
+-
+    gperm_groupid: '1'
+    gperm_itemid: '2'
+    gperm_modid: '1827'
+    gperm_name: public_rate
+-
+    gperm_groupid: '1'
+    gperm_itemid: '1'
+    gperm_modid: '1827'
+    gperm_name: public_upload
+-
+    gperm_groupid: '1'
+    gperm_itemid: '2'
+    gperm_modid: '1827'
+    gperm_name: public_upload

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -10,12 +10,13 @@
  */
 
 /**
- * @copyright    XOOPS Project https://xoops.org/
- * @license      GNU GPL 2 or later (http://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
+ * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       XOOPS Development Team
  */
 
 use XoopsModules\Extgallery;
+use XoopsModules\Extgallery\Utility;
 
 /**
  * Prepares system prior to attempting to install module
@@ -27,7 +28,7 @@ function xoops_module_pre_install_extgallery(\XoopsModule $module)
 {
     require_once __DIR__ . '/common.php';
     /** @var Extgallery\Utility $utility */
-    $utility = new \XoopsModules\Extgallery\Utility();
+    $utility = new Utility();
     //check for minimum XOOPS version
     $xoopsSuccess = $utility::checkVerXoops($module);
 
@@ -35,7 +36,7 @@ function xoops_module_pre_install_extgallery(\XoopsModule $module)
     $phpSuccess = $utility::checkVerPhp($module);
 
     if (false !== $xoopsSuccess && false !== $phpSuccess) {
-        $moduleTables = &$module->getInfo('tables');
+        $moduleTables = $module->getInfo('tables');
         foreach ($moduleTables as $table) {
             $GLOBALS['xoopsDB']->queryF('DROP TABLE IF EXISTS ' . $GLOBALS['xoopsDB']->prefix($table) . ';');
         }
@@ -46,72 +47,25 @@ function xoops_module_pre_install_extgallery(\XoopsModule $module)
 
 /**
  * Performs tasks required during installation of the module
- * @param \XoopsModule $module
- * @return bool true if installation successful, false if not
  * @internal param XoopsModule $module <a href='psi_element://XoopsModule'>XoopsModule</a>
  */
-function xoops_module_install_extgallery(\XoopsModule $module)
+function xoops_module_install_extgallery(\XoopsModule $module): void
 {
-    require_once __DIR__ . '/../preloads/autoloader.php';
+    require_once \dirname(__DIR__) . '/preloads/autoloader.php';
 
-    $moduleDirName = basename(dirname(__DIR__));
+    /** @var \XoopsGroupPermHandler $rights */
+    $rights = xoops_getHandler('groupperm');
+    $mid    = (int)$module->getVar('mid');
 
-    $module_id = $module->getVar('mid');
-    /** @var \XoopsGroupPermHandler $grouppermHandler */
-    $grouppermHandler = xoops_getHandler('groupperm');
-    /** @var \XoopsModuleHandler $moduleHandler */
-    $configHandler = xoops_getHandler('config');
-
-    /**
-     * Default public category permission mask
-     */
-
-    // Access right
-    $grouppermHandler->addRight('extgallery_public_mask', 1, XOOPS_GROUP_ADMIN, $module_id);
-    $grouppermHandler->addRight('extgallery_public_mask', 1, XOOPS_GROUP_USERS, $module_id);
-    $grouppermHandler->addRight('extgallery_public_mask', 1, XOOPS_GROUP_ANONYMOUS, $module_id);
-
-    // Public rate
-    $grouppermHandler->addRight('extgallery_public_mask', 2, XOOPS_GROUP_ADMIN, $module_id);
-    $grouppermHandler->addRight('extgallery_public_mask', 2, XOOPS_GROUP_USERS, $module_id);
-
-    // Public eCard
-    $grouppermHandler->addRight('extgallery_public_mask', 4, XOOPS_GROUP_ADMIN, $module_id);
-    $grouppermHandler->addRight('extgallery_public_mask', 4, XOOPS_GROUP_USERS, $module_id);
-
-    // Public download
-    $grouppermHandler->addRight('extgallery_public_mask', 8, XOOPS_GROUP_ADMIN, $module_id);
-    $grouppermHandler->addRight('extgallery_public_mask', 8, XOOPS_GROUP_USERS, $module_id);
-
-    // Public upload
-    $grouppermHandler->addRight('extgallery_public_mask', 16, XOOPS_GROUP_ADMIN, $module_id);
-
-    // Public autoapprove
-    $grouppermHandler->addRight('extgallery_public_mask', 32, XOOPS_GROUP_ADMIN, $module_id);
-
-    // Public display
-    $grouppermHandler->addRight('extgallery_public_mask', 128, XOOPS_GROUP_ADMIN, $module_id);
-    $grouppermHandler->addRight('extgallery_public_mask', 128, XOOPS_GROUP_USERS, $module_id);
-    $grouppermHandler->addRight('extgallery_public_mask', 128, XOOPS_GROUP_ANONYMOUS, $module_id);
-
-    /**
-     * Default User's category permission
-     */
-
-    // Private gallery
-
-    // Private rate
-    $grouppermHandler->addRight('extgallery_private', 2, XOOPS_GROUP_ADMIN, $module_id);
-    $grouppermHandler->addRight('extgallery_private', 2, XOOPS_GROUP_USERS, $module_id);
-
-    // Private eCard
-    $grouppermHandler->addRight('extgallery_private', 4, XOOPS_GROUP_ADMIN, $module_id);
-    $grouppermHandler->addRight('extgallery_private', 4, XOOPS_GROUP_USERS, $module_id);
-
-    // Private download
-    $grouppermHandler->addRight('extgallery_private', 8, XOOPS_GROUP_ADMIN, $module_id);
-    $grouppermHandler->addRight('extgallery_private', 8, XOOPS_GROUP_USERS, $module_id);
-
-    // Private autoapprove
-    $grouppermHandler->addRight('extgallery_private', 16, XOOPS_GROUP_ADMIN, $module_id);
+    // The preset for new albums; the numbers are in PublicPermHandler::RIGHTS
+    $preset = [
+        XOOPS_GROUP_ADMIN     => [1, 2, 8, 16, 32, 64, 128],
+        XOOPS_GROUP_USERS     => [1, 2, 8, 128],
+        XOOPS_GROUP_ANONYMOUS => [1, 128],
+    ];
+    foreach ($preset as $group => $masks) {
+        foreach ($masks as $mask) {
+            $rights->addRight('extgallery_public_mask', $mask, $group, $mid);
+        }
+    }
 }

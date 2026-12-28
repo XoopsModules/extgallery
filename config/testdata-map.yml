@@ -1,0 +1,26 @@
+# Values for "Generate test data". Everything here is invented.
+format: 1
+module: extgallery
+locales: {english: en_US, german: de_DE, french: fr_FR, spanish: es_ES, arabic: ar_EG}
+tables:
+  - name: extgallery_publiccat
+    key: cat_id
+    rows: 4
+    fields:
+      cat_name: {choice: ["Nature", "City", "Events", "Animals", "People"]}
+      cat_desc: {choice: ["Taken early in the morning with a tripod.", "A quiet moment during our last photo walk.", "The light changed every minute."]}
+      cat_date: {date: ["-300 days", "now"]}
+  - name: extgallery_publicphoto
+    key: photo_id
+    rows: count
+    fields:
+      photo_title: {choice: ["Sunrise at the lake", "Old town at night", "Autumn in the park", "Street musicians", "Sailboats in the harbor", "Fog over the hills", "Cherry trees in bloom", "Winter market", "Lighthouse at dusk", "Bridge after the rain"]}
+      photo_hits: {int: [3, 240]}
+      photo_date: {date: ["-300 days", "now"]}
+      photo_approved: 1
+      cat_id: {ref: extgallery_publiccat.cat_id}
+      uid: {user: current}
+      dohtml: 0
+  - {name: extgallery_quota, rows: keep}
+  - {name: extgallery_publicrating, rows: empty}
+  - {name: extgallery_publicecard, rows: keep}

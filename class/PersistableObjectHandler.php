@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extgallery;
 
@@ -13,9 +13,8 @@ namespace XoopsModules\Extgallery;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
 use XoopsModules\Extgallery;
@@ -27,7 +26,6 @@ use XoopsModules\Extgallery;
  *
  * @author    Jan Keller Pedersen <mithrandir@xoops.org> - IDG Danmark A/S <www.idg.dk>
  * @copyright copyright (c) 2000-2004 XOOPS.org
- * @package   Kernel
  */
 class PersistableObjectHandler extends \XoopsPersistableObjectHandler //XoopsObjectHandler
 {
@@ -51,9 +49,9 @@ class PersistableObjectHandler extends \XoopsPersistableObjectHandler //XoopsObj
      * @param string              $classname Name of Class, this handler is managing
      * @param string              $keyname   Name of the property, holding the key
      *
-     * @param bool                $idenfierName
+     * @param bool                $identifierName
      */
-    public function __construct(\XoopsDatabase $db, $tablename, $classname, $keyname, $idenfierName = false)
+    public function __construct(\XoopsDatabase $db, $tablename, $classname, $keyname, $identifierName = false)
     {
         parent::__construct($db);
         //        $db = \XoopsDatabaseFactory::getDatabaseConnection();
@@ -61,8 +59,8 @@ class PersistableObjectHandler extends \XoopsPersistableObjectHandler //XoopsObj
         $this->keyName = $keyname;
         //        $this->className = '\\XoopsModules\\Extgallery\\' .$classname;
         $this->className = $classname;
-        if (false !== $idenfierName) {
-            $this->identifierName = $idenfierName;
+        if (false !== $identifierName) {
+            $this->identifierName = $identifierName;
         }
     }
 
@@ -89,17 +87,17 @@ class PersistableObjectHandler extends \XoopsPersistableObjectHandler //XoopsObj
      * delete an object from the database
      *
      * @param mixed $id id of the object to delete
-     * @param  bool $force
+     * @param bool  $force
      * @return bool        FALSE if failed.
      */
     public function deleteById($id, $force = false)
     {
-        if (is_array($this->keyName)) {
+        if (\is_array($this->keyName)) {
             $clause = [];
-            for ($i = 0, $iMax = count($this->keyName); $i < $iMax; ++$i) {
+            for ($i = 0, $iMax = \count($this->keyName); $i < $iMax; ++$i) {
                 $clause[] = $this->keyName[$i] . ' = ' . $id[$i];
             }
-            $whereclause = implode(' AND ', $clause);
+            $whereclause = \implode(' AND ', $clause);
         } else {
             $whereclause = $this->keyName . ' = ' . $id;
         }
@@ -117,17 +115,17 @@ class PersistableObjectHandler extends \XoopsPersistableObjectHandler //XoopsObj
     }
 
     /**
-     * @param      $fieldname
-     * @param      $fieldvalue
-     * @param null $criteria
-     * @param bool $force
+     * @param string $fieldname
+     * @param string $fieldvalue
+     * @param null   $criteria
+     * @param bool   $force
      *
      * @return bool
      */
     public function updateFieldValue($fieldname, $fieldvalue, $criteria = null, $force = true)
     {
         $sql = 'UPDATE ' . $this->table . ' SET ' . $fieldname . ' = ' . $fieldvalue;
-        if (null !== $criteria && is_subclass_of($criteria, 'CriteriaElement')) {
+         if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             $sql .= ' ' . $criteria->renderWhere();
         }
         $result = false !== $force ? $this->db->queryF($sql) : $this->db->query($sql);
@@ -145,7 +143,7 @@ class PersistableObjectHandler extends \XoopsPersistableObjectHandler //XoopsObj
      */
     public function _toObject($data)
     {
-        if (is_array($data)) {
+        if (\is_array($data)) {
             $ret = [];
             foreach ($data as $v) {
                 $object = new $this->className();
@@ -173,7 +171,7 @@ class PersistableObjectHandler extends \XoopsPersistableObjectHandler //XoopsObj
         static $cached;
 
         $ret = [];
-        if (is_array($objects)) {
+        if (\is_array($objects)) {
             $i = 0;
             foreach ($objects as $object) {
                 $vars = $object->getVars();
@@ -187,7 +185,7 @@ class PersistableObjectHandler extends \XoopsPersistableObjectHandler //XoopsObj
                         // Retriving data if isn't cached
                         if (!isset($cached[$externalKey['keyName']][$ret[$i][$key]])) {
                             if ($externalKey['core']) {
-                                $handler = xoops_getHandler($externalKey['className']);
+                                $handler = \xoops_getHandler($externalKey['className']);
                             } else {
                                 $handler = Extgallery\Helper::getInstance()->getHandler($externalKey['className']);
                             }
@@ -211,7 +209,7 @@ class PersistableObjectHandler extends \XoopsPersistableObjectHandler //XoopsObj
                     // Retriving data if isn't cached
                     if (!isset($cached[$externalKey['keyName']][$ret[$key]])) {
                         if ($externalKey['core']) {
-                            $handler = xoops_getHandler($externalKey['className']);
+                            $handler = \xoops_getHandler($externalKey['className']);
                         } else {
                             $handler = Extgallery\Helper::getInstance()->getHandler($externalKey['className']);
                         }
@@ -265,23 +263,22 @@ class PersistableObjectHandler extends \XoopsPersistableObjectHandler //XoopsObj
     }
 
     /**
-     * @param null|\CriteriaElement $criteria
-     * @param string                $sum
+     * @param string $sum
      *
      * @return array|int|string
      */
-    public function getSum(\CriteriaElement $criteria = null, $sum = '*')
+    public function getSum(?\CriteriaElement $criteria = null, $sum = '*')
     {
         $field   = '';
         $groupby = false;
-        if (null !== $criteria && is_subclass_of($criteria, 'CriteriaElement')) {
+         if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             if ('' != $criteria->groupby) {
                 $groupby = true;
                 $field   = $criteria->groupby . ', '; //Not entirely secure unless you KNOW that no criteria's groupby clause is going to be mis-used
             }
         }
         $sql = 'SELECT ' . $field . "SUM($sum) FROM " . $this->table;
-        if (null !== $criteria && is_subclass_of($criteria, 'CriteriaElement')) {
+         if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             $sql .= ' ' . $criteria->renderWhere();
             if ('' != $criteria->groupby) {
                 $sql .= $criteria->getGroupby();
@@ -292,12 +289,13 @@ class PersistableObjectHandler extends \XoopsPersistableObjectHandler //XoopsObj
             return 0;
         }
         if (false === $groupby) {
-            list($sum) = $this->db->fetchRow($result);
+            [$sum] = $this->db->fetchRow($result) ?: [null];
 
             return $sum;
         }
         $ret = [];
-        while (false !== (list($id, $sum) = $this->db->fetchRow($result))) {
+        while (is_array($fetched = $this->db->fetchRow($result))) {
+            [$id, $sum] = $fetched;
             $ret[$id] = $sum;
         }
 
@@ -310,18 +308,18 @@ class PersistableObjectHandler extends \XoopsPersistableObjectHandler //XoopsObj
      *
      * @return array|int|string
      */
-    public function getMax(\CriteriaElement $criteria = null, $max = '*')
+    public function getMax(?\CriteriaElement $criteria = null, $max = '*')
     {
         $field   = '';
         $groupby = false;
-        if (null !== $criteria && is_subclass_of($criteria, 'CriteriaElement')) {
+         if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             if ('' != $criteria->groupby) {
                 $groupby = true;
                 $field   = $criteria->groupby . ', '; //Not entirely secure unless you KNOW that no criteria's groupby clause is going to be mis-used
             }
         }
         $sql = 'SELECT ' . $field . "MAX($max) FROM " . $this->table;
-        if (null !== $criteria && is_subclass_of($criteria, 'CriteriaElement')) {
+         if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             $sql .= ' ' . $criteria->renderWhere();
             if ('' != $criteria->groupby) {
                 $sql .= $criteria->getGroupby();
@@ -332,12 +330,13 @@ class PersistableObjectHandler extends \XoopsPersistableObjectHandler //XoopsObj
             return 0;
         }
         if (false === $groupby) {
-            list($max) = $this->db->fetchRow($result);
+            [$max] = $this->db->fetchRow($result) ?: [null];
 
             return $max;
         }
         $ret = [];
-        while (false !== (list($id, $max) = $this->db->fetchRow($result))) {
+        while (is_array($fetched = $this->db->fetchRow($result))) {
+            [$id, $max] = $fetched;
             $ret[$id] = $max;
         }
 
@@ -348,23 +347,24 @@ class PersistableObjectHandler extends \XoopsPersistableObjectHandler //XoopsObj
      * @param \CriteriaElement $criteria
      * @param string           $avg
      *
-     * @return int
-     */
-    public function getAvg(\CriteriaElement $criteria = null, $avg = '*')
+     * @return float|int
+ */
+    public function getAvg(?\CriteriaElement $criteria = null, $avg = '*')
     {
         $field = '';
 
         $sql = 'SELECT ' . $field . "AVG($avg) FROM " . $this->table;
-        if (null !== $criteria && is_subclass_of($criteria, 'CriteriaElement')) {
+         if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             $sql .= ' ' . $criteria->renderWhere();
         }
         $result = $this->db->query($sql);
-        if (!$result) {
-            return 0;
+        if (!$this->db->isResultSet($result)) {
+            return 0; // Return 0 if the query fails
         }
-        list($sum) = $this->db->fetchRow($result);
+        [$sum] = $this->db->fetchRow($result) ?: [null];
 
-        return $sum;
+        // Handle NULL result from AVG() by returning 0
+        return $sum === null ? 0 : $sum;
     }
 
     /**

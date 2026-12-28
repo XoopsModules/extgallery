@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * ExtGallery Block settings
  * Manage tag Blocks
@@ -11,9 +11,8 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
  * @author      Voltan (djvoltan@gmail.com)
- * @package     ExtGallery
  * @param mixed $options
  */
 
@@ -24,7 +23,7 @@
  */
 function extgallery_tag_block_cloud_show($options)
 {
-    $module_dirname = basename(dirname(__DIR__));
+    $module_dirname = \basename(\dirname(__DIR__));
     // tags support
     if (xoops_isActiveModule('tag')) {
         require_once XOOPS_ROOT_PATH . '/modules/tag/blocks/block.php';
@@ -42,6 +41,9 @@ function extgallery_tag_block_cloud_show($options)
  */
 function extgallery_tag_block_cloud_edit($options)
 {
+    if (!xoops_isActiveModule('tag')) {
+        return '';
+    }
     require_once XOOPS_ROOT_PATH . '/modules/tag/blocks/block.php';
 
     return tag_block_cloud_edit($options);
@@ -50,11 +52,11 @@ function extgallery_tag_block_cloud_edit($options)
 /**
  * @param array $options
  *
- * @return bool|array
+ * @return false|array
  */
-function extgallery_tag_block_top_show($options)
+function extgallery_tag_block_top_show(array $options)
 {
-    $module_dirname = basename(dirname(__DIR__));
+    $module_dirname = \basename(\dirname(__DIR__));
 
     // tags support
     if (xoops_isActiveModule('tag')) {
@@ -69,10 +71,13 @@ function extgallery_tag_block_top_show($options)
 /**
  * @param array $options
  *
- * @return string
+ * @return string|null
  */
-function extgallery_tag_block_top_edit($options)
+function extgallery_tag_block_top_edit($options): ?string
 {
+    if (!xoops_isActiveModule('tag')) {
+        return '';
+    }
     require_once XOOPS_ROOT_PATH . '/modules/tag/blocks/block.php';
 
     return tag_block_top_edit($options);

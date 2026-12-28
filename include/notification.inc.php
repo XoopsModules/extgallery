@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -11,13 +11,9 @@
 
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
- * @license      {@link http://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package
- * @since
+ * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
  * @author       XOOPS Development Team,
  */
-
-// defined('XOOPS_ROOT_PATH') || die('Restricted access');
 
 use XoopsModules\Extgallery;
 
@@ -31,7 +27,6 @@ function extgalleryNotifyIteminfo($category, $item_id)
 {
     /** @var Extgallery\PublicPhotoHandler $photoHandler */
     /** @var Extgallery\Photo $photo */
-
     $photoHandler = Extgallery\Helper::getInstance()->getHandler('PublicPhoto');
     $photo        = $photoHandler->getPhoto($item_id);
     $item['name'] = $photo->getVar('photo_desc');

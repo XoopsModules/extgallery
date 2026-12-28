@@ -1,18 +1,17 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extgallery;
 
+
+use Xoops\ModuleTools\Common\SysUtility;
+//use XoopsModules\Extgallery\Constants;
+
 /**
- * Class Extgallery\Utility
+ * Class Utility
  */
-class Utility extends \XoopsObject
+class Utility extends SysUtility
 {
-    use Common\VersionChecks; //checkVerXoops, checkVerPhp Traits
-
-    use Common\ServerStats; // getServerStats Trait
-
-    use Common\FilesManagement; // Files Management Trait
-
+    //--------------- Custom module methods -----------------------------
     /**
      * @param $option
      * @return bool|mixed
@@ -23,24 +22,24 @@ class Utility extends \XoopsObject
         /** @var \XoopsModules\Extgallery\Helper $helper */
         $helper = \XoopsModules\Extgallery\Helper::getInstance();
         static $tbloptions = [];
-        if (is_array($tbloptions) && array_key_exists($option, $tbloptions)) {
+        if (\is_array($tbloptions) && \array_key_exists($option, $tbloptions)) {
             return $tbloptions[$option];
         }
 
         $retval = false;
         if (isset($xoopsModuleConfig)
-            && (is_object($xoopsModule) && 'extgallery' === $xoopsModule->getVar('dirname')
+            && (\is_object($xoopsModule) && 'extgallery' === $xoopsModule->getVar('dirname')
                 && $xoopsModule->getVar('isactive'))) {
             if (isset($xoopsModuleConfig[$option])) {
                 $retval = $xoopsModuleConfig[$option];
             }
         } else {
             /** @var \XoopsModuleHandler $moduleHandler */
-            $moduleHandler = xoops_getHandler('module');
+            $moduleHandler = \xoops_getHandler('module');
             $module        = $moduleHandler->getByDirname('extgallery');
 
             /** @var \XoopsModuleHandler $moduleHandler */
-            $configHandler = xoops_getHandler('config');
+            $configHandler = \xoops_getHandler('config');
             if ($module) {
                 $configurator = $configHandler->getConfigsByCat(0, $module->getVar('mid'));
                 if (isset($configurator[$option])) {
@@ -51,36 +50,6 @@ class Utility extends \XoopsObject
         $tbloptions[$option] = $retval;
 
         return $retval;
-    }
-
-    /**
-     * @param $caption
-     * @param $name
-     * @param $value
-     * @param $rows
-     * @param $cols
-     * @param $width
-     * @param $height
-     * @param $supplemental
-     *
-     * @return bool|\XoopsFormEditor
-     */
-    public static function getWysiwygForm($caption, $name, $value, $rows, $cols, $width, $height, $supplemental)
-    {
-        $editor_option            = mb_strtolower(static::getModuleOption('form_options'));
-        $editor                   = false;
-        $editor_configs           = [];
-        $editor_configs['name']   = $name;
-        $editor_configs['value']  = $value;
-        $editor_configs['rows']   = $rows;
-        $editor_configs['cols']   = $cols;
-        $editor_configs['width']  = $width;
-        $editor_configs['height'] = $height;
-        $editor_configs['editor'] = $editor_option;
-
-        $editor = new \XoopsFormEditor($caption, $name, $editor_configs);
-
-        return $editor;
     }
 
     /**
@@ -96,52 +65,52 @@ class Utility extends \XoopsObject
      *
      * @return string Trimmed string.
      */
-    public static function truncateHtml($text, $length = 100, $ending = '...', $exact = false, $considerHtml = true)
+    public static function truncateHtml($text, $length = 100, $ending = '...', $exact = false, $considerHtml = true): string
     {
         $open_tags = [];
         if ($considerHtml) {
             // if the plain text is shorter than the maximum length, return the whole text
-            if (mb_strlen(preg_replace('/<.*?' . '>/', '', $text)) <= $length) {
+            if (mb_strlen(\preg_replace('/<.*?' . '>/', '', $text)) <= $length) {
                 return $text;
             }
             // splits all html-tags to scanable lines
-            preg_match_all('/(<.+?' . '>)?([^<>]*)/s', $text, $lines, PREG_SET_ORDER);
-            $total_length = mb_strlen($ending);
+            \preg_match_all('/(<.+?' . '>)?([^<>]*)/s', $text, $lines, \PREG_SET_ORDER);
+            $total_length = \mb_strlen($ending);
             $truncate     = '';
             foreach ($lines as $line_matchings) {
                 // if there is any html-tag in this line, handle it and add it (uncounted) to the output
                 if (!empty($line_matchings[1])) {
                     // if it's an "empty element" with or without xhtml-conform closing slash
-                    if (preg_match('/^<(\s*.+?\/\s*|\s*(img|br|input|hr|area|base|basefont|col|frame|isindex|link|meta|param)(\s.+?)?)>$/is', $line_matchings[1])) {
+                    if (\preg_match('/^<(\s*.+?\/\s*|\s*(img|br|input|hr|area|base|basefont|col|frame|isindex|link|meta|param)(\s.+?)?)>$/is', $line_matchings[1])) {
                         // do nothing
                         // if tag is a closing tag
-                    } elseif (preg_match('/^<\s*\/([^\s]+?)\s*>$/s', $line_matchings[1], $tag_matchings)) {
+                    } elseif (\preg_match('/^<\s*\/(\S+?)\s*>$/s', $line_matchings[1], $tag_matchings)) {
                         // delete tag from $open_tags list
-                        $pos = array_search($tag_matchings[1], $open_tags, true);
+                        $pos = \array_search($tag_matchings[1], $open_tags, true);
                         if (false !== $pos) {
                             unset($open_tags[$pos]);
                         }
                         // if tag is an opening tag
-                    } elseif (preg_match('/^<\s*([^\s>!]+).*?' . '>$/s', $line_matchings[1], $tag_matchings)) {
+                    } elseif (\preg_match('/^<\s*([^\s>!]+).*?' . '>$/s', $line_matchings[1], $tag_matchings)) {
                         // add tag to the beginning of $open_tags list
-                        array_unshift($open_tags, mb_strtolower($tag_matchings[1]));
+                        \array_unshift($open_tags, \mb_strtolower($tag_matchings[1]));
                     }
                     // add html-tag to $truncate'd text
                     $truncate .= $line_matchings[1];
                 }
                 // calculate the length of the plain text part of the line; handle entities as one character
-                $content_length = mb_strlen(preg_replace('/&[0-9a-z]{2,8};|&#[0-9]{1,7};|[0-9a-f]{1,6};/i', ' ', $line_matchings[2]));
+                $content_length = \mb_strlen(\preg_replace('/&[0-9a-z]{2,8};|&#[0-9]{1,7};|[0-9a-f]{1,6};/i', ' ', $line_matchings[2]));
                 if ($total_length + $content_length > $length) {
                     // the number of characters which are left
                     $left            = $length - $total_length;
                     $entities_length = 0;
                     // search for html entities
-                    if (preg_match_all('/&[0-9a-z]{2,8};|&#[0-9]{1,7};|[0-9a-f]{1,6};/i', $line_matchings[2], $entities, PREG_OFFSET_CAPTURE)) {
+                    if (\preg_match_all('/&[0-9a-z]{2,8};|&#[0-9]{1,7};|[0-9a-f]{1,6};/i', $line_matchings[2], $entities, \PREG_OFFSET_CAPTURE)) {
                         // calculate the real length of all entities in the legal range
                         foreach ($entities[0] as $entity) {
                             if ($left >= $entity[1] + 1 - $entities_length) {
                                 $left--;
-                                $entities_length += mb_strlen($entity[0]);
+                                $entities_length += \mb_strlen($entity[0]);
                             } else {
                                 // no more characters left
                                 break;

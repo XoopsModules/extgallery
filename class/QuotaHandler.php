@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extgallery;
 
@@ -13,14 +13,11 @@ namespace XoopsModules\Extgallery;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
 use XoopsModules\Extgallery;
-
-// defined('XOOPS_ROOT_PATH') || die('Restricted access');
 
 /**
  * Class Extgallery\QuotaHandler
@@ -29,11 +26,10 @@ class QuotaHandler extends Extgallery\PersistableObjectHandler
 {
     /**
      * Extgallery\QuotaHandler constructor.
-     * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
-        parent::__construct($db, 'extgallery_quota', 'Extgallery\Quota', 'quota_id');
+        parent::__construct($db, 'extgallery_quota', Quota::class, 'quota_id');
     }
 
     /**
@@ -56,7 +52,7 @@ class QuotaHandler extends Extgallery\PersistableObjectHandler
     {
         $criteria = new \Criteria('quota_name', 'private');
 
-        return $this->deleteAll($criteria);
+        return false !== $this->deleteAll($criteria);
     }
 
     /**

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extgallery;
 
@@ -13,80 +13,104 @@ namespace XoopsModules\Extgallery;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
  * @copyright   {@link https://xoops.org/ XOOPS Project}
- * @license     GNU GPL 2 (http://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
- * @author      Zoullou (http://www.zoullou.net)
- * @package     ExtGallery
+ * @license     GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+ * @author      Zoullou (https://www.zoullou.net)
  */
 
-use XoopsModules\Extgallery;
-
-// defined('XOOPS_ROOT_PATH') || die('Restricted access');
-
 /**
- * Class Extgallery\PublicPermHandler
+ * Who may do what in which album. Administrators of the module may do everything everywhere.
  */
 class PublicPermHandler
 {
-    /**
-     * @return Extgallery\PublicPermHandler
-     */
-    public static function getInstance()
+    /** right => its number in the preset for new albums (extgallery_public_mask); 4 was the right to send e-cards */
+    public const RIGHTS = [
+        'public_access'            => 1,
+        'public_rate'              => 2,
+        'public_download'          => 8,
+        'public_download_original' => 16,
+        'public_upload'            => 32,
+        'public_autoapprove'       => 64,
+        'public_displayed'         => 128,
+    ];
+
+    /** @var array<string, array<int, int[]>> */
+    private array $allowed = [];
+
+    public static function getInstance(): self
     {
         static $instance;
-        if (null === $instance) {
-            $instance = new static();
-        }
 
-        return $instance;
+        return $instance ??= new self();
     }
 
     /**
-     * @param $user
+     * @param \XoopsUser|string|null $user
      *
-     * @return string
+     * @return int[]|int
      */
     public function getUserGroup($user)
     {
-        if (is_a($user, 'XoopsUser')) {
-            return $user->getGroups();
-        }
-
-        return XOOPS_GROUP_ANONYMOUS;
+        return $user instanceof \XoopsUser ? $user->getGroups() : (int)\XOOPS_GROUP_ANONYMOUS;
     }
 
     /**
-     * @param string|\XoopsUser $user
-     * @param                   $perm
+     * The albums where the user has the right.
      *
-     * @return mixed
+     * @param \XoopsUser|string|null $user
+     *
+     * @return int[]
      */
-    public function getAuthorizedPublicCat($user, $perm)
+    public function getAuthorizedPublicCat($user, string $perm): array
     {
-        static $authorizedCat;
-        $userId = $user ? $user->getVar('uid') : 0;
-        if (!isset($authorizedCat[$perm][$userId])) {
-            /** @var \XoopsGroupPermHandler $groupPermHandler */
-            $groupPermHandler = xoops_getHandler('groupperm');
-            /** @var \XoopsModuleHandler $moduleHandler */
-            $moduleHandler                 = xoops_getHandler('module');
-            $module                        = $moduleHandler->getByDirname('extgallery');
-            $authorizedCat[$perm][$userId] = $groupPermHandler->getItemIds($perm, $this->getUserGroup($user), $module->getVar('mid'));
+        $userId = $user instanceof \XoopsUser ? (int)$user->getVar('uid') : 0;
+        if (!isset($this->allowed[$perm][$userId])) {
+            $module = \xoops_getHandler('module')->getByDirname('extgallery');
+            if (!$module) {
+                return [];
+            }
+            $mid = (int)$module->getVar('mid');
+            $ids = $user instanceof \XoopsUser && $user->isAdmin($mid)
+                ? $this->allAlbums()
+                : \xoops_getHandler('groupperm')->getItemIds($perm, $this->getUserGroup($user), $mid);
+
+            $this->allowed[$perm][$userId] = \array_values(\array_map('intval', $ids));
         }
 
-        return $authorizedCat[$perm][$userId];
+        return $this->allowed[$perm][$userId];
     }
 
     /**
-     * @param string|\XoopsUser $user
-     * @param                   $perm
-     * @param                   $catId
-     *
-     * @return bool
+     * @param \XoopsUser|string|null $user
      */
-    public function isAllowed($user, $perm, $catId)
+    public function isAllowed($user, string $perm, $catId): bool
     {
-        $autorizedCat = $this->getAuthorizedPublicCat($user, $perm);
+        return \in_array((int)$catId, $this->getAuthorizedPublicCat($user, $perm), true);
+    }
 
-        return in_array($catId, $autorizedCat, true);
+    /**
+     * The groups whose members are administrators of the module. Their rights need no setting.
+     *
+     * @return int[]
+     */
+    public function adminGroups(int $moduleId): array
+    {
+        $groups = \array_map('intval', \xoops_getHandler('groupperm')->getGroupIds('module_admin', $moduleId, 1));
+
+        return \array_values(\array_unique([(int)\XOOPS_GROUP_ADMIN, ...$groups]));
+    }
+
+    /**
+     * @return int[]
+     */
+    private function allAlbums(): array
+    {
+        $db     = $GLOBALS['xoopsDB'];
+        $result = $db->query('SELECT cat_id FROM ' . $db->prefix('extgallery_publiccat'));
+        $ids    = [];
+        while ($db->isResultSet($result) && ($row = $db->fetchRow($result))) {
+            $ids[] = (int)$row[0];
+        }
+
+        return $ids;
     }
 }

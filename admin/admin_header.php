@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -10,40 +10,39 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)
- * @license      GNU GPL 2 or later (http://www.gnu.org/licenses/gpl-2.0.html)
- * @package
- * @since
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
+ * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       XOOPS Development Team
  */
 
+use Xmf\Module\Admin;
 use XoopsModules\Extgallery;
 
-require_once dirname(dirname(dirname(__DIR__))) . '/include/cp_header.php';
-include dirname(__DIR__) . '/preloads/autoloader.php';
+require \dirname(__DIR__, 3) . '/include/cp_header.php';
+require \dirname(__DIR__) . '/preloads/autoloader.php';
 require_once $GLOBALS['xoops']->path('www/class/xoopsformloader.php');
-// require_once  dirname(__DIR__) . '/class/Utility.php';
-require_once dirname(__DIR__) . '/include/common.php';
+// require_once  \dirname(__DIR__) . '/class/Utility.php';
+require_once \dirname(__DIR__) . '/include/common.php';
 
-$moduleDirName = basename(dirname(__DIR__));
+$moduleDirName = \basename(\dirname(__DIR__));
 $helper        = Extgallery\Helper::getInstance();
-$adminObject   = \Xmf\Module\Admin::getInstance();
+$adminObject   = Admin::getInstance();
 
-//require_once  dirname(__DIR__) . '/include/config.php';
-$pathIcon16    = \Xmf\Module\Admin::iconUrl('', 16);
-$pathIcon32    = \Xmf\Module\Admin::iconUrl('', 32);
+//require_once  \dirname(__DIR__) . '/config/config.php';
+$pathIcon16    = Admin::iconUrl('', '16');
+$pathIcon32    = Admin::iconUrl('', '32');
 $pathModIcon32 = $helper->getModule()->getInfo('modicons32');
 
 $myts = \MyTextSanitizer::getInstance();
 
-if (!isset($GLOBALS['xoopsTpl']) || !($GLOBALS['xoopsTpl'] instanceof XoopsTpl)) {
+if (!isset($GLOBALS['xoopsTpl']) || !($GLOBALS['xoopsTpl'] instanceof \XoopsTpl)) {
     require_once $GLOBALS['xoops']->path('class/template.php');
     $xoopsTpl = new \XoopsTpl();
 }
 
 //Module specific elements
 //require_once $GLOBALS['xoops']->path("modules/{$moduleDirName}/include/functions.php");
-//require_once $GLOBALS['xoops']->path("modules/{$moduleDirName}/include/config.php");
+//require_once $GLOBALS['xoops']->path("modules/{$moduleDirName}/config/config.php");
 
 //Handlers
 //$XXXHandler = Extgallery\Helper::getInstance()->getHandler('XXX', $moduleDirName);
@@ -52,4 +51,16 @@ if (!isset($GLOBALS['xoopsTpl']) || !($GLOBALS['xoopsTpl'] instanceof XoopsTpl))
 $helper->loadLanguage('admin');
 $helper->loadLanguage('modinfo');
 $helper->loadLanguage('main');
+$helper->loadLanguage('gallery');
 $helper->loadLanguage('common');
+
+// The shared administration of ModuleTools
+if (!class_exists(\Xoops\ModuleTools\Admin\ModuleWorkspace::class)) {
+    redirect_header(XOOPS_URL . '/admin.php', 5, 'ModuleTools 1.12.0 or later is required.');
+}
+$workspaceHelper = \Xmf\Module\Helper::getHelper(basename(dirname(__DIR__)));
+$workspaceUser   = $GLOBALS['xoopsUser'] ?? null;
+if (!$workspaceUser instanceof \XoopsUser || !\Xoops\ModuleTools\Admin\Workspace::canAdminister($workspaceHelper->getModule(), $workspaceUser)) {
+    redirect_header(XOOPS_URL . '/user.php', 3, _NOPERM);
+}
+$moduleWorkspace = new \Xoops\ModuleTools\Admin\ModuleWorkspace($workspaceHelper, $workspaceUser, (require __DIR__ . '/workspace.php')['pages']);
